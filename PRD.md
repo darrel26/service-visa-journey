@@ -5,7 +5,7 @@
 | **Product Name** | WHV 462 Prep & Ballot Assistant (Indonesia) |
 | **Document Status** | Draft v1.4 |
 | **Last Updated** | 2026-12-20 |
-| **Source Specification** | [instructions.md](file:///Users/dionisiusdarrel/Documents/Portfolio/work-holiday-visa/instructions.md) |
+| **Source Specification** | [INSTRUCTIONS.md](file:///Users/dionisiusdarrel/Documents/Portfolio/service-visa-journey/INSTRUCTIONS.md) |
 | **Operating Model** | Personal / private invite-only web app (creator + trusted friends; zero-to-low operating cost) |
 | **Tech Stack (MVP v1.0)** | Bun + SvelteKit (Svelte 5, `@sveltejs/adapter-bun`) + Supabase Auth (`@supabase/ssr`) & PostgreSQL (RLS) + Docker/Caddy on existing Lighthouse VPS *(AI/LLM deferred to v1.1)* |
 
@@ -184,7 +184,7 @@ flowchart LR
 ```
 
 ### Infrastructure, Deployment & CI/CD (Reference: `service-postcard`)
-- **VPS & Networking**: Co-hosted on the existing Lighthouse VPS at `/opt/work-holiday-visa/compose.prod.yaml`. **Zero exposed host ports**—the container attaches to the external `edge` Docker network only, and Caddy routes `whv462.<your_name>.duckdns.org` (or custom domain) over auto-HTTPS `:443`. No `/__clerk/*` proxy block is needed on Caddy. Public `TCP 22` remains closed (Tailscale SSH only).
+- **VPS & Networking**: Co-hosted on the existing Lighthouse VPS at `/opt/service-visa-journey/compose.prod.yaml`. **Zero exposed host ports**—the container attaches to the external `edge` Docker network only, and Caddy routes `whv462.<your_name>.duckdns.org` (or custom domain) over auto-HTTPS `:443`. No `/__clerk/*` proxy block is needed on Caddy. Public `TCP 22` remains closed (Tailscale SSH only).
 - **Container Hardening**: Multi-stage Bun Dockerfile (`read_only: true`, `tmpfs: /tmp:noexec,nosuid,size=64m`, `cap_drop: [ALL]`, `no-new-privileges:true`, `mem_limit: 256m`, `cpus: 0.75`, `json-file` log rotation `10m x 3`).
 - **Health Probes**:
   - `GET /healthz`: Public liveness probe (no DB I/O).

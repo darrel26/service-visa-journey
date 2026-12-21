@@ -2,9 +2,9 @@
 
 ## Context
 
-See [proposal.md](file:///Users/dionisiusdarrel/Documents/Portfolio/work-holiday-visa/openspec/changes/multi-journey-templates/proposal.md) for motivation and scope.
+See [proposal.md](file:///Users/dionisiusdarrel/Documents/Portfolio/service-visa-journey/openspec/changes/multi-journey-templates/proposal.md) for motivation and scope.
 
-Currently, the application is a SvelteKit 5 (`$state`, `$derived`, `$effect`) web app with 6 routes (`/`, `/checklist`, `/money`, `/id-check`, `/policy`, `/settings`), one data module ([whv462.ts](file:///Users/dionisiusdarrel/Documents/Portfolio/work-holiday-visa/src/lib/data/whv462.ts)), and one `localStorage`-backed singleton store ([workspace.svelte.ts](file:///Users/dionisiusdarrel/Documents/Portfolio/work-holiday-visa/src/lib/state/workspace.svelte.ts)) keyed by `whv462_workspace_v1`. All domain constants, currency formatters (`formatAud`/`formatIdr`), timezone labels (`AEST`/`WIB`), checklist gates, ID check columns, and official URLs are directly imported from `whv462.ts` across all routes.
+Currently, the application is a SvelteKit 5 (`$state`, `$derived`, `$effect`) web app with 6 routes (`/`, `/checklist`, `/money`, `/id-check`, `/policy`, `/settings`), one data module ([whv462.ts](file:///Users/dionisiusdarrel/Documents/Portfolio/service-visa-journey/src/lib/data/whv462.ts)), and one `localStorage`-backed singleton store ([workspace.svelte.ts](file:///Users/dionisiusdarrel/Documents/Portfolio/service-visa-journey/src/lib/state/workspace.svelte.ts)) keyed by `whv462_workspace_v1`. All domain constants, currency formatters (`formatAud`/`formatIdr`), timezone labels (`AEST`/`WIB`), checklist gates, ID check columns, and official URLs are directly imported from `whv462.ts` across all routes.
 
 ## Goals / Non-Goals
 

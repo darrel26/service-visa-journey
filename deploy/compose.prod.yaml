@@ -1,21 +1,22 @@
-# Production Docker Compose stack for work-holiday-visa (whv-462-prep).
-# Deployed to /opt/work-holiday-visa/compose.prod.yaml on the VPS.
+# Production Docker Compose stack for service-visa-journey.
+# Deployed to /opt/service-visa-journey/compose.prod.yaml on the VPS.
 # Publishes no host ports; all external traffic enters via /opt/infra (Caddy)
 # over the shared external `edge` network.
 
 services:
   web:
-    image: ${GHCR_IMAGE_PREFIX}/work-holiday-visa:${IMAGE_TAG:-latest}
-    container_name: whv-462-web
+    image: ${GHCR_IMAGE_PREFIX}/service-visa-journey:${IMAGE_TAG:-latest}
+    container_name: service-visa-journey-web
     restart: unless-stopped
     environment:
       NODE_ENV: production
       HOST: "0.0.0.0"
       PORT: "3000"
+      ORIGIN: "https://visa.luminoid.duckdns.org"
     networks:
       edge:
         aliases:
-          - whv-462-web
+          - service-visa-journey-web
     read_only: true
     tmpfs:
       - /tmp:noexec,nosuid,size=64m

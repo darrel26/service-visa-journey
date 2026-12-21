@@ -59,8 +59,8 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: |
-            ${{ steps.meta.outputs.prefix }}/work-holiday-visa:${{ steps.meta.outputs.sha_tag }}
-            ${{ steps.meta.outputs.prefix }}/work-holiday-visa:latest
+            ${{ steps.meta.outputs.prefix }}/service-visa-journey:${{ steps.meta.outputs.sha_tag }}
+            ${{ steps.meta.outputs.prefix }}/service-visa-journey:latest
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
 
@@ -115,9 +115,9 @@ jobs:
             SSH_OPTS="$SSH_OPTS -o StrictHostKeyChecking=accept-new"
           fi
 
-          ssh $SSH_OPTS "${VPS_USER}@${VPS_HOST}" "mkdir -p /opt/work-holiday-visa"
+          ssh $SSH_OPTS "${VPS_USER}@${VPS_HOST}" "mkdir -p /opt/service-visa-journey"
           scp $SSH_OPTS deploy/compose.prod.yaml \
-            "${VPS_USER}@${VPS_HOST}:/opt/work-holiday-visa/compose.prod.yaml"
+            "${VPS_USER}@${VPS_HOST}:/opt/service-visa-journey/compose.prod.yaml"
 
           printf '%s\n' "$GHCR_TOKEN" | ssh $SSH_OPTS "${VPS_USER}@${VPS_HOST}" \
             "docker login ghcr.io -u '${GHCR_USER}' --password-stdin"
@@ -125,7 +125,7 @@ jobs:
           ssh $SSH_OPTS "${VPS_USER}@${VPS_HOST}" \
             "IMAGE_PREFIX='${IMAGE_PREFIX}' IMAGE_TAG='${IMAGE_TAG}' bash -s" <<'EOF'
           set -euo pipefail
-          cd /opt/work-holiday-visa
+          cd /opt/service-visa-journey
           docker network inspect edge >/dev/null 2>&1 || docker network create edge
           GHCR_IMAGE_PREFIX="$IMAGE_PREFIX" IMAGE_TAG="$IMAGE_TAG" \
             docker compose -f compose.prod.yaml pull
@@ -134,14 +134,14 @@ jobs:
 
           # Verify internal container readiness (/healthz via Docker HEALTHCHECK)
           for i in $(seq 1 30); do
-            STATUS="$(docker inspect --format='{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' whv-462-web)"
+            STATUS="$(docker inspect --format='{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' service-visa-journey-web)"
             if [ "$STATUS" = "healthy" ]; then
-              echo "whv-462-web internal readiness probe is healthy"
+              echo "service-visa-journey-web internal readiness probe is healthy"
               break
             fi
             if [ "$STATUS" = "unhealthy" ] || [ "$i" -eq 30 ]; then
-              echo "whv-462-web readiness check failed (status: ${STATUS})" >&2
-              docker logs --tail 50 whv-462-web >&2 || true
+              echo "service-visa-journey-web readiness check failed (status: ${STATUS})" >&2
+              docker logs --tail 50 service-visa-journey-web >&2 || true
               exit 1
             fi
             sleep 2

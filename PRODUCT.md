@@ -73,8 +73,8 @@ A private, deterministic, Indonesia-specific Subclass 462 execution tracker buil
 
 ## Evidence on Hand
 
-- Product Requirements Document: [PRD.md](file:///Users/dionisiusdarrel/Documents/Portfolio/work-holiday-visa/PRD.md) (Draft v1.4, dated 2026-12-20).
-- Source Specification & Applicant Baseline Numbers: [INSTRUCTIONS.md](file:///Users/dionisiusdarrel/Documents/Portfolio/work-holiday-visa/INSTRUCTIONS.md) (2026–27 ballot dates, checklist items, official Home Affairs URLs, and creator's real baseline numbers for testing).
+- Product Requirements Document: [PRD.md](file:///Users/dionisiusdarrel/Documents/Portfolio/service-visa-journey/PRD.md) (Draft v1.4, dated 2026-12-20).
+- Source Specification & Applicant Baseline Numbers: [INSTRUCTIONS.md](file:///Users/dionisiusdarrel/Documents/Portfolio/service-visa-journey/INSTRUCTIONS.md) (2026–27 ballot dates, checklist items, official Home Affairs URLs, and creator's real baseline numbers for testing).
 - Official Home Affairs Reference URLs (allowlisted):
   - `https://immi.homeaffairs.gov.au/what-we-do/whm-program/latest-news`
   - `https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-462/first-work-holiday-462`

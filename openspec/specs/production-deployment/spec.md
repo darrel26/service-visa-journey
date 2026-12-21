@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines containerized delivery and automated production deployment of the `whv-462-prep` application to the Lighthouse VPS via GHCR, Tailscale, SSH, and the shared Caddy edge network with automated readiness and HTTPS smoke verification.
+Defines containerized delivery and automated production deployment of the `service-visa-journey` application to the Lighthouse VPS via GHCR, Tailscale, SSH, and the shared Caddy edge network with automated readiness and HTTPS smoke verification.
 
 ## Requirements
 
@@ -11,7 +11,7 @@ The production container image SHALL package the compiled standalone server as a
 
 #### Scenario: Healthy container startup
 - **WHEN** the container starts in production mode
-- **THEN** it listens on `0.0.0.0:3000` as a non-root user and responds with HTTP 200 and `{"status":"ok","service":"whv-462-prep"}` on `GET /healthz`
+- **THEN** it listens on `0.0.0.0:3000` as a non-root user and responds with HTTP 200 and `{"status":"ok","service":"service-visa-journey"}` on `GET /healthz`
 
 #### Scenario: Container health check failure
 - **WHEN** the HTTP server fails to respond with a non-5xx status on `http://127.0.0.1:3000/healthz`
@@ -33,35 +33,35 @@ The deployment workflow SHALL run only when the `CI` workflow completes with con
 - **THEN** the second run waits in the `production-deploy` concurrency group without cancelling the active deployment
 
 ### Requirement: Container images are published to GHCR with immutable SHA tags
-The build job SHALL build a `linux/amd64` image and push it to GitHub Container Registry (`ghcr.io/<owner>/work-holiday-visa`) tagged with both the 12-character commit SHA and `latest`.
+The build job SHALL build a `linux/amd64` image and push it to GitHub Container Registry (`ghcr.io/<owner>/service-visa-journey`) tagged with both the 12-character commit SHA and `latest`.
 
 #### Scenario: Image build and push succeeds
 - **WHEN** the build job runs for a qualifying commit
-- **THEN** GHCR receives `ghcr.io/<owner>/work-holiday-visa:<sha12>` and `ghcr.io/<owner>/work-holiday-visa:latest` and outputs the image prefix and SHA tag for the deploy job
+- **THEN** GHCR receives `ghcr.io/<owner>/service-visa-journey:<sha12>` and `ghcr.io/<owner>/service-visa-journey:latest` and outputs the image prefix and SHA tag for the deploy job
 
 ### Requirement: Production stack runs hardened on the shared edge network
-The production Docker Compose stack SHALL run the `whv-462-web` service on the external `edge` network with no published host ports, read-only root filesystem, dropped Linux capabilities, `no-new-privileges`, memory/CPU limits, and bounded JSON log rotation.
+The production Docker Compose stack SHALL run the `service-visa-journey-web` service on the external `edge` network with no published host ports, read-only root filesystem, dropped Linux capabilities, `no-new-privileges`, memory/CPU limits, and bounded JSON log rotation.
 
 #### Scenario: Compose deployment on VPS
-- **WHEN** the stack is started from `/opt/work-holiday-visa/compose.prod.yaml` with `GHCR_IMAGE_PREFIX` and `IMAGE_TAG`
-- **THEN** `whv-462-web` attaches to the external `edge` network with network alias `whv-462-web`, exposes no host ports, and starts with hardened container security constraints
+- **WHEN** the stack is started from `/opt/service-visa-journey/compose.prod.yaml` with `GHCR_IMAGE_PREFIX` and `IMAGE_TAG`
+- **THEN** `service-visa-journey-web` attaches to the external `edge` network with network alias `service-visa-journey-web`, exposes no host ports, and starts with hardened container security constraints
 
 ### Requirement: VPS deployment connects privately via Tailscale and verifies readiness
-The deploy job SHALL connect to the Lighthouse VPS over Tailscale and SSH, sync `deploy/compose.prod.yaml` to `/opt/work-holiday-visa`, pull and restart the container with the exact built SHA tag, verify Docker reports `whv-462-web` as `healthy`, and prune dangling images.
+The deploy job SHALL connect to the Lighthouse VPS over Tailscale and SSH, sync `deploy/compose.prod.yaml` to `/opt/service-visa-journey`, pull and restart the container with the exact built SHA tag, verify Docker reports `service-visa-journey-web` as `healthy`, and prune dangling images.
 
 #### Scenario: Successful VPS rollout
 - **WHEN** the deploy job syncs the compose manifest, pulls the SHA-tagged image, and restarts the stack
-- **THEN** the job waits until `whv-462-web` reports Docker health status `healthy` and prunes unused images
+- **THEN** the job waits until `service-visa-journey-web` reports Docker health status `healthy` and prunes unused images
 
 #### Scenario: Container fails internal readiness check
-- **WHEN** `whv-462-web` becomes `unhealthy` or does not become `healthy` within the timeout
+- **WHEN** `service-visa-journey-web` becomes `unhealthy` or does not become `healthy` within the timeout
 - **THEN** the deploy job prints recent container logs and exits with a non-zero status
 
 ### Requirement: Live HTTPS smoke check verifies public ingress
 After container readiness succeeds, the deploy job SHALL verify live external reachability by requesting `${PUBLIC_SITE_URL}/healthz` and asserting a `200` response containing `"status":"ok"`.
 
 #### Scenario: Public endpoint is reachable and healthy
-- **WHEN** `PUBLIC_SITE_URL` is configured in the `production` GitHub Environment and Caddy routes traffic to `whv-462-web:3000`
+- **WHEN** `PUBLIC_SITE_URL` is configured in the `production` GitHub Environment and Caddy routes traffic to `service-visa-journey-web:3000`
 - **THEN** the smoke check receives HTTP 200 with `"status":"ok"` and the deploy job succeeds
 
 #### Scenario: Missing PUBLIC_SITE_URL or failing public healthz

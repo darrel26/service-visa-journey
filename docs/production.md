@@ -1,6 +1,6 @@
-# Production Deployment (`work-holiday-visa` / `whv-462-prep`)
+# Production Deployment (`service-visa-journey`)
 
-`work-holiday-visa` deploys as a single hardened SvelteKit container (`whv-462-web`) on the Lighthouse VPS under `/opt/work-holiday-visa`, attached to the shared external Docker network `edge` behind `/opt/infra` Caddy.
+`service-visa-journey` deploys as a single hardened SvelteKit container (`service-visa-journey-web`) on the Lighthouse VPS under `/opt/service-visa-journey`, attached to the shared external Docker network `edge` behind `/opt/infra` Caddy.
 
 ## 1. One-Time VPS Setup
 
@@ -8,18 +8,18 @@ These steps assume the Lighthouse VPS, Tailscale, Docker, and `/opt/infra` Caddy
 
 1. **Create the deployment directory** owned by the SSH deploy user (`VPS_SSH_USER`):
    ```bash
-   sudo mkdir -p /opt/work-holiday-visa
-   sudo chown "${VPS_SSH_USER}:${VPS_SSH_USER}" /opt/work-holiday-visa
+   sudo mkdir -p /opt/service-visa-journey
+   sudo chown "${VPS_SSH_USER}:${VPS_SSH_USER}" /opt/service-visa-journey
    ```
 2. **Ensure the shared `edge` Docker network exists**:
    ```bash
    docker network inspect edge >/dev/null 2>&1 || docker network create edge
    ```
 3. **Expose the service in `/opt/infra/Caddyfile`**:
-   Append the site block from `deploy/Caddyfile.snippet` (replacing `<subdomain>.<your_name>.duckdns.org` with your chosen hostname, e.g. `whv.<your_name>.duckdns.org`), then validate and reload Caddy:
+   Append the site block from `deploy/Caddyfile.snippet` (`visa.luminoid.duckdns.org`), then validate and reload Caddy:
    ```bash
-   docker exec infra-caddy caddy validate --config /etc/caddy/Caddyfile
-   docker exec infra-caddy caddy reload --config /etc/caddy/Caddyfile
+   docker exec edge-caddy caddy validate --config /etc/caddy/Caddyfile
+   docker exec edge-caddy caddy reload --config /etc/caddy/Caddyfile
    ```
    > Complete this before the first deployment so the post-deploy HTTPS smoke check against `${PUBLIC_SITE_URL}/healthz` succeeds.
 
@@ -42,7 +42,7 @@ Create a GitHub Environment named **`production`** in repository settings and co
 
 | Variable | Description |
 | --- | --- |
-| `PUBLIC_SITE_URL` | Public HTTPS origin without trailing slash (e.g. `https://whv.<your_name>.duckdns.org`), used by the live `/healthz` smoke check |
+| `PUBLIC_SITE_URL` | Public HTTPS origin without trailing slash (`https://visa.luminoid.duckdns.org`), used by the live `/healthz` smoke check |
 
 ## 3. Rollout Flow
 
@@ -51,18 +51,18 @@ Create a GitHub Environment named **`production`** in repository settings and co
    - `bun run check`
    - `bun run build`
 2. **Build & Deploy (`.github/workflows/deploy.yml`)** triggers automatically when `CI` succeeds on a `push` to `master` (or manually via `workflow_dispatch`):
-   - `build-web` builds a `linux/amd64` image from `Dockerfile` and pushes `ghcr.io/<owner>/work-holiday-visa:<sha12>` and `:latest`.
-   - `deploy` joins Tailscale (`tag:ci`), copies `deploy/compose.prod.yaml` to `/opt/work-holiday-visa/compose.prod.yaml`, pulls the exact `<sha12>` image, runs `docker compose -f compose.prod.yaml up -d --remove-orphans`, waits for Docker `HEALTHCHECK` on `whv-462-web` to report `healthy`, prunes dangling images, and verifies `${PUBLIC_SITE_URL}/healthz` returns HTTP 200 with `"status":"ok"`.
+   - `build-web` builds a `linux/amd64` image from `Dockerfile` and pushes `ghcr.io/darrel26/service-visa-journey:<sha12>` and `:latest`.
+   - `deploy` joins Tailscale (`tag:ci`), copies `deploy/compose.prod.yaml` to `/opt/service-visa-journey/compose.prod.yaml`, pulls the exact `<sha12>` image, runs `docker compose -f compose.prod.yaml up -d --remove-orphans`, waits for Docker `HEALTHCHECK` on `service-visa-journey-web` to report `healthy`, prunes dangling images, and verifies `${PUBLIC_SITE_URL}/healthz` returns HTTP 200 with `"status":"ok"`.
 
 ## 4. Rollback
 
 Every deployment is tagged with its immutable 12-character Git commit SHA. To roll back on the VPS:
 
 ```bash
-cd /opt/work-holiday-visa
-GHCR_IMAGE_PREFIX=ghcr.io/<owner> IMAGE_TAG=<previous_sha12> \
+cd /opt/service-visa-journey
+GHCR_IMAGE_PREFIX=ghcr.io/darrel26 IMAGE_TAG=<previous_sha12> \
   docker compose -f compose.prod.yaml pull
-GHCR_IMAGE_PREFIX=ghcr.io/<owner> IMAGE_TAG=<previous_sha12> \
+GHCR_IMAGE_PREFIX=ghcr.io/darrel26 IMAGE_TAG=<previous_sha12> \
   docker compose -f compose.prod.yaml up -d --remove-orphans
 ```
 
