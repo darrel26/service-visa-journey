@@ -1,0 +1,28 @@
+# Dependencies & build outputs
+node_modules/
+.svelte-kit/
+build/
+.output/
+
+# Environment & secrets
+.env
+.env.*
+
+# Version control & CI/deployment files
+.git/
+.gitignore
+.github/
+deploy/
+docs/
+
+# Local tooling & editor files
+.agents/
+.claude/
+.codex/
+.cursor/
+.gemini/
+.vscode/
+.idea/
+openspec/
+.DS_Store
+*.log

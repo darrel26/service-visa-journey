@@ -1,0 +1,16 @@
+# Tasks
+
+## 1. SvelteKit Production Adapter & Container Image
+
+- [x] 1.1 Replace `@sveltejs/adapter-auto` with `@sveltejs/adapter-node` in `package.json`, update `bun.lock` via `bun install`, and update `svelte.config.js` to use `@sveltejs/adapter-node`; verify `bun run check && bun run build` succeeds and emits `build/index.js`.
+- [x] 1.2 Add `.dockerignore` excluding `node_modules/`, `.svelte-kit/`, `build/`, `.env*`, `.git/`, and local tooling directories, and add a multi-stage `Dockerfile` (`oven/bun:1-alpine` deps/builder stages → non-root `65532:65532` `oven/bun:1-distroless` runtime with `HOST=0.0.0.0`, `PORT=3000`, `NODE_ENV=production`, and `HEALTHCHECK` probing `http://127.0.0.1:3000/healthz`); verify `docker build -t whv-462-web:local .` succeeds and running the container responds with HTTP 200 on `/` and `{"status":"ok","service":"whv-462-prep"}` on `/healthz`.
+
+## 2. Production Compose Stack & Shared Caddy Integration
+
+- [x] 2.1 Add `deploy/compose.prod.yaml` defining the hardened `web` service (`container_name: whv-462-web`, image `${GHCR_IMAGE_PREFIX}/work-holiday-visa:${IMAGE_TAG:-latest}`, external `edge` network with alias `whv-462-web`, no published host ports, `read_only: true`, `/tmp` tmpfs, `cap_drop: [ALL]`, `no-new-privileges:true`, `mem_limit: 256m`, `cpus: 0.50`, JSON log rotation, and `/healthz` healthcheck); verify `GHCR_IMAGE_PREFIX=ghcr.io/example IMAGE_TAG=test docker compose -f deploy/compose.prod.yaml config` validates cleanly.
+- [x] 2.2 Add `deploy/Caddyfile.snippet` with the reverse-proxy block routing `<subdomain>.<your_name>.duckdns.org` to `whv-462-web:3000` (with `encode zstd gzip`, HSTS, and `-Server` header) and write concise `docs/production.md` covering one-time VPS directory/Caddy setup, GitHub `production` environment secrets/variables (`TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`, `VPS_SSH_KEY`, `VPS_SSH_KNOWN_HOSTS`, `VPS_TAILSCALE_HOST`, `VPS_SSH_USER`, `PUBLIC_SITE_URL`), rollout flow, and SHA-tag rollback; verify all referenced file paths, container names, and variable names match `deploy/compose.prod.yaml` and `.github/workflows/deploy.yml`.
+
+## 3. GitHub Actions CI & Deployment Workflows
+
+- [x] 3.1 Add `.github/workflows/ci.yml` triggered on `pull_request` and `push` to `master` (concurrency `ci-${{ github.ref }}`, `cancel-in-progress: true`, `permissions: { contents: read }`) using SHA-pinned `actions/checkout` and `oven-sh/setup-bun` to run `bun install --frozen-lockfile`, `bun run check`, and `bun run build`; verify YAML syntax is valid and all commands succeed locally.
+- [x] 3.2 Add `.github/workflows/deploy.yml` triggered on `workflow_run` (`CI` completed on `master`) and `workflow_dispatch` (concurrency `production-deploy`, `cancel-in-progress: false`) with SHA-pinned actions: `build-web` job (publishes `linux/amd64` image to `ghcr.io/<owner>/work-holiday-visa:<sha12>` and `:latest` with GHA cache) and `deploy` job (Tailscale OAuth with `tag:ci`, SSH setup, `scp deploy/compose.prod.yaml` to `/opt/work-holiday-visa/`, GHCR login, `docker compose pull && up -d --remove-orphans`, internal Docker `HEALTHCHECK` wait on `whv-462-web`, `docker image prune -f`, and live HTTPS smoke check against `${PUBLIC_SITE_URL}/healthz`); verify YAML syntax is valid and all secret/variable/job-output references are consistent.

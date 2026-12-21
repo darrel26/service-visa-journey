@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T10:25:00+07:00",
+  "title": "Design System: Mobility Prep",
+  "extensions": {
+    "colorMeta": {
+      "teal-action": {
+        "role": "primary",
+        "displayName": "Teal Action",
+        "canonical": "#0f766e",
+        "tonalRamp": ["#042f2e", "#134e4a", "#115e59", "#0d5f59", "#0f766e", "#14b8a6", "#99f6e4", "#e6f4f1"]
+      },
+      "warm-stone-canvas": {
+        "role": "neutral",
+        "displayName": "Warm Stone Canvas",
+        "canonical": "#f6f5f1",
+        "tonalRamp": ["#1c1917", "#292524", "#44403c", "#57534e", "#78716c", "#a8a29e", "#e5e2d9", "#f6f5f1"]
+      },
+      "emerald-ok": {
+        "role": "semantic",
+        "displayName": "Emerald OK",
+        "canonical": "#15803d",
+        "tonalRamp": ["#052e16", "#14532d", "#166534", "#15803d", "#16a34a", "#4ade80", "#bbf7d0", "#ecfdf3"]
+      },
+      "amber-warn": {
+        "role": "semantic",
+        "displayName": "Amber Warn",
+        "canonical": "#b45309",
+        "tonalRamp": ["#451a03", "#78350f", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fde68a", "#fffbeb"]
+      },
+      "crimson-danger": {
+        "role": "semantic",
+        "displayName": "Crimson Danger",
+        "canonical": "#b91c1c",
+        "tonalRamp": ["#450a0a", "#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#f87171", "#fecaca", "#fef2f2"]
+      }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Page titles and hero totals." },
+      "title": { "displayName": "Title", "purpose": "Card headings and section headers." },
+      "body": { "displayName": "Body", "purpose": "Plain-English page intros, step instructions, and notes." },
+      "label": { "displayName": "Label", "purpose": "Form labels, badges, and grouped nav headers." },
+      "mono-data": { "displayName": "Mono Data", "purpose": "Tabular sequence numbers (No. 01), WIB/AEST cutoffs, FX rates, and content hashes." }
+    },
+    "shadows": [
+      { "name": "none-flat", "value": "none", "purpose": "Flat 1px warm border elevation across static cards and sidebar." },
+      { "name": "popover-float", "value": "0 10px 25px -5px rgba(28, 25, 23, 0.12), 0 4px 10px -4px rgba(28, 25, 23, 0.08)", "purpose": "Floating menus and the animated spotlight product tour card." }
+    ],
+    "motion": [
+      { "name": "spring-press", "value": "180ms cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Tactile active press feedback on buttons and interactive cards." },
+      { "name": "tour-glide", "value": "300ms cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Spotlight ring and popover repositioning between product tour steps." },
+      { "name": "meter-smooth", "value": "500ms ease-out", "purpose": "Checklist readiness and savings runway progress bars." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Teal primary action button reserved strictly for main interactive actions.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Open checklist</button>",
+      "css": ".ds-btn-primary { background: #0f766e; color: #ffffff; border: 1px solid #0f766e; border-radius: 12px; padding: 10px 16px; font: 600 14px/1.3 'Figtree', sans-serif; cursor: pointer; transition: background 150ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: #0d5f59; } .ds-btn-primary:active { transform: scale(0.985); } .ds-btn-primary:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary neutral button for supporting actions like Guide & tour or Document rules.",
+      "html": "<button class=\"ds-btn-outline\" type=\"button\">Guide &amp; tour</button>",
+      "css": ".ds-btn-outline { background: #ffffff; color: #1c1917; border: 1px solid #d4cfc3; border-radius: 12px; padding: 10px 16px; font: 600 14px/1.3 'Figtree', sans-serif; cursor: pointer; transition: background 150ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-outline:hover { background: #efede6; } .ds-btn-outline:active { transform: scale(0.985); } .ds-btn-outline:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }"
+    },
+    {
+      "name": "Surface Card",
+      "kind": "card",
+      "refersTo": "surface-card",
+      "description": "Soft-cornered white container resting on the warm stone canvas with a 1px warm border.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-label\">Financial Runway</div><div class=\"ds-card-val\">AUD 3,100</div><div class=\"ds-card-sub\">62% of buffer target</div></div>",
+      "css": ".ds-card { background: #ffffff; border: 1px solid #e5e2d9; border-radius: 16px; padding: 20px 24px; font-family: 'Figtree', sans-serif; color: #1c1917; } .ds-card-label { font-size: 13px; font-weight: 700; } .ds-card-val { margin-top: 8px; font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; } .ds-card-sub { margin-top: 4px; font-size: 12px; color: #57534e; }"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "refersTo": "status-pill",
+      "description": "Dual-signal semantic pill for verification, translation, and task states.",
+      "html": "<div class=\"ds-pill-row\"><span class=\"ds-pill ds-pill-ok\">Verified Official</span><span class=\"ds-pill ds-pill-warn\">Conditional</span><span class=\"ds-pill ds-pill-danger\">Needs translation</span></div>",
+      "css": ".ds-pill-row { display: flex; gap: 8px; flex-wrap: wrap; } .ds-pill { display: inline-flex; align-items: center; border-radius: 9999px; padding: 2px 10px; font: 600 12px/1.35 'Figtree', sans-serif; border: 1px solid transparent; } .ds-pill-ok { background: #ecfdf3; color: #15803d; border-color: #bbf7d0; } .ds-pill-warn { background: #fffbeb; color: #b45309; border-color: #fde68a; } .ds-pill-danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }"
+    },
+    {
+      "name": "Active Navigation Item",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Active grouped sidebar link with soft teal highlight and tabular status badge.",
+      "html": "<a class=\"ds-nav-active\" href=\"#\"><span>Overview</span><span class=\"ds-nav-meta\">PRE</span></a>",
+      "css": ".ds-nav-active { display: flex; justify-content: space-between; align-items: center; background: #e6f4f1; color: #0f766e; border-radius: 12px; padding: 8px 12px; font: 600 14px/1.4 'Figtree', sans-serif; text-decoration: none; } .ds-nav-meta { background: #ffffff; color: #0f766e; border-radius: 9999px; padding: 2px 8px; font: 600 11px/1.2 'JetBrains Mono', monospace; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Warm Consumer Clarity",
+    "overview": "Mobility Prep pairs Wise and Monzo consumer warmth with shadcn-svelte precision so cross-border visa and scholarship applicants never feel lost. Soft-cornered pure white cards sit over a calm warm stone canvas, plain-language page intros and collapsible 3-step guides orient new users immediately, and one vibrant teal action color marks every clickable control.\n\nThe interface rejects cold bureaucratic tables, unlabeled multi-metric walls, and theatrical \"flight-deck\" visa gimmicks.",
+    "keyCharacteristics": [
+      "Soft-cornered white cards (16px radius) on a warm stone canvas (#f6f5f1) separated by crisp 1px warm borders (#e5e2d9).",
+      "Vibrant teal (#0f766e) reserved strictly for interactive actions, active navigation, and primary CTAs.",
+      "Tabular numerals (font-variant-numeric: tabular-nums) on every countdown, date, sequence number (No. 01), and currency figure.",
+      "Plain-English PageHeader + collapsible HowThisWorks guide + replayable spotlight ProductTour on every workspace route."
+    ],
+    "rules": [
+      {
+        "name": "The Action-Only Color Rule",
+        "body": "Reserve Teal Action strictly for clickable controls, active navigation, and live tour highlights — never as decorative fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dual-Signal Rule",
+        "body": "Always pair semantic tints and borders with explicit text labels and Lucide icons.",
+        "section": "colors"
+      },
+      {
+        "name": "The Single-Border Rule",
+        "body": "Never combine a 1px card border with a drop shadow on static cards, and never nest bordered cards inside bordered cards; use divide-y for internal rows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep Indonesian official document terms (KTP, SKCK, Akta Kelahiran, Ijazah, Penerjemah Tersumpah) inline alongside English UI labels.",
+      "Do display synchronized local and agency cutoffs (21:00 WIB / 00:00 AEST) in tabular numerals.",
+      "Do preserve the Zero-PII memory-only guarantee on /id-check and the persistent unofficial-tool disclaimer in the navigation footer."
+    ],
+    "donts": [
+      "Don't place kickers or eyebrows above page or section headings.",
+      "Don't add one-sided colored accent bars (border-l-4) onto rounded boxes.",
+      "Don't nest bordered cards inside cards or substitute emoji for Lucide SVG icons."
+    ]
+  }
+}

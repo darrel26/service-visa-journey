@@ -1,0 +1,16 @@
+# Append this site block to /opt/infra/Caddyfile on the Lighthouse VPS,
+# replacing <subdomain>.<your_name>.duckdns.org with your production hostname,
+# then validate and reload Caddy:
+#   docker exec infra-caddy caddy validate --config /etc/caddy/Caddyfile
+#   docker exec infra-caddy caddy reload --config /etc/caddy/Caddyfile
+
+<subdomain>.<your_name>.duckdns.org {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		-Server
+	}
+
+	reverse_proxy whv-462-web:3000
+}

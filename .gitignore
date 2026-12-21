@@ -1,0 +1,10 @@
+node_modules/
+.svelte-kit/
+build/
+.env
+.env.*
+!.env.example
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/review/
+.impeccable/mocks/

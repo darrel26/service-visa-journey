@@ -1,0 +1,48 @@
+# Production Docker Compose stack for work-holiday-visa (whv-462-prep).
+# Deployed to /opt/work-holiday-visa/compose.prod.yaml on the VPS.
+# Publishes no host ports; all external traffic enters via /opt/infra (Caddy)
+# over the shared external `edge` network.
+
+services:
+  web:
+    image: ${GHCR_IMAGE_PREFIX}/work-holiday-visa:${IMAGE_TAG:-latest}
+    container_name: whv-462-web
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: "0.0.0.0"
+      PORT: "3000"
+    networks:
+      edge:
+        aliases:
+          - whv-462-web
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.50
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "/usr/local/bin/bun",
+          "-e",
+          "fetch('http://127.0.0.1:3000/healthz').then(r => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  edge:
+    external: true
