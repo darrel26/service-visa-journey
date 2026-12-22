@@ -1,0 +1,97 @@
+import { createServerClient } from '@supabase/ssr';
+import { json, redirect, type Handle } from '@sveltejs/kit';
+import { sequence } from '@sveltejs/kit/hooks';
+import { getPublicSupabaseConfig, sanitizeRedirectTarget } from '$lib/supabase/config';
+
+const PUBLIC_PATHS = ['/healthz', '/login', '/auth/callback', '/auth/logout'];
+
+function isPublicPath(pathname: string): boolean {
+	return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+const supabaseHandle: Handle = async ({ event, resolve }) => {
+	const { url, anonKey, configured } = getPublicSupabaseConfig();
+	event.locals.supabaseConfigured = configured;
+
+	if (!configured) {
+		event.locals.supabase = null;
+		event.locals.safeGetSession = async () => ({ session: null, user: null });
+		event.locals.session = null;
+		event.locals.user = null;
+		return resolve(event);
+	}
+
+	event.locals.supabase = createServerClient(url, anonKey, {
+		cookies: {
+			getAll: () => event.cookies.getAll(),
+			setAll: (cookiesToSet) => {
+				cookiesToSet.forEach(({ name, value, options }) => {
+					event.cookies.set(name, value, { ...options, path: '/' });
+				});
+			}
+		}
+	});
+
+	event.locals.safeGetSession = async () => {
+		const supabase = event.locals.supabase;
+		if (!supabase) return { session: null, user: null };
+
+		const {
+			data: { user },
+			error
+		} = await supabase.auth.getUser();
+
+		if (error || !user) {
+			return { session: null, user: null };
+		}
+
+		const {
+			data: { session }
+		} = await supabase.auth.getSession();
+
+		return { session, user };
+	};
+
+	return resolve(event, {
+		filterSerializedResponseHeaders(name) {
+			return name === 'content-range' || name === 'x-supabase-api-version';
+		}
+	});
+};
+
+const authGuardHandle: Handle = async ({ event, resolve }) => {
+	const { pathname, search } = event.url;
+
+	// Never block /healthz or auth endpoints
+	if (pathname === '/healthz') {
+		return resolve(event);
+	}
+
+	const { session, user } = await event.locals.safeGetSession();
+	event.locals.session = session;
+	event.locals.user = user;
+
+	if (isPublicPath(pathname)) {
+		if (pathname === '/login' && user) {
+			const target = sanitizeRedirectTarget(event.url.searchParams.get('redirectTo'));
+			throw redirect(303, target);
+		}
+		return resolve(event);
+	}
+
+	if (!user) {
+		if (pathname.startsWith('/api/')) {
+			return json({ error: 'Unauthorized' }, { status: 401 });
+		}
+		const redirectTo = sanitizeRedirectTarget(`${pathname}${search}`);
+		const loginUrl =
+			redirectTo === '/'
+				? '/login'
+				: `/login?redirectTo=${encodeURIComponent(redirectTo)}`;
+		throw redirect(303, loginUrl);
+	}
+
+	return resolve(event);
+};
+
+export const handle: Handle = sequence(supabaseHandle, authGuardHandle);

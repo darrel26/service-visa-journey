@@ -15,12 +15,19 @@ build/
 deploy/
 docs/
 
+# Documentation & local metadata not needed for production build
+*.md
+skills-lock.json
+components.json
+
 # Local tooling & editor files
 .agents/
 .claude/
+.codegraph/
 .codex/
 .cursor/
 .gemini/
+.impeccable/
 .vscode/
 .idea/
 openspec/

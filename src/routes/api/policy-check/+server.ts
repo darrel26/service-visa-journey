@@ -24,6 +24,33 @@ interface CheckRequestItem {
 	previousHash?: string;
 }
 
+const MAX_BODY_BYTES = 512 * 1024;
+
+async function readTextWithLimit(response: Response, maxBytes: number): Promise<string> {
+	if (!response.body) {
+		return (await response.text()).slice(0, maxBytes);
+	}
+	const reader = response.body.getReader();
+	const decoder = new TextDecoder();
+	let total = 0;
+	let out = '';
+	try {
+		while (total < maxBytes) {
+			const { done, value } = await reader.read();
+			if (done) break;
+			if (!value) continue;
+			const remaining = maxBytes - total;
+			const chunk = value.byteLength > remaining ? value.subarray(0, remaining) : value;
+			out += decoder.decode(chunk, { stream: true });
+			total += chunk.byteLength;
+		}
+		out += decoder.decode();
+	} finally {
+		reader.cancel().catch(() => {});
+	}
+	return out;
+}
+
 function normalizeHtmlToText(html: string): string {
 	return html
 		.replace(/<script[\s\S]*?<\/script>/gi, ' ')
@@ -83,7 +110,7 @@ export const POST: RequestHandler = async ({ request }) => {
 					};
 				}
 
-				const html = await response.text();
+				const html = await readTextWithLimit(response, MAX_BODY_BYTES);
 				const normalized = normalizeHtmlToText(html);
 				const digest = await sha256Hex(normalized);
 				const shortHash = `sha256:${digest.slice(0, 12)}…${digest.slice(-4)}`;

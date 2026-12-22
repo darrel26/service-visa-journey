@@ -22,10 +22,13 @@
 		HelpCircle,
 		PlayCircle,
 		BookOpen,
-		Sparkles
+		Sparkles,
+		GraduationCap,
+		LogOut
 	} from 'lucide-svelte';
 
-	let { children } = $props();
+	let { children, data } = $props();
+	const isLoginPage = $derived(page.url.pathname.startsWith('/login'));
 	let mobileMenuOpen = $state(false);
 	let switcherOpen = $state(false);
 	let helpMenuOpen = $state(false);
@@ -95,6 +98,19 @@
 							(p) => p.status === 'changed' || p.status === 'error'
 						)
 					)
+				}
+			]
+		},
+		{
+			label: 'English & Exam',
+			items: [
+				{
+					href: '/ielts',
+					label: 'IELTS Prep',
+					shortLabel: 'IELTS',
+					icon: GraduationCap,
+					meta: '26-27',
+					alert: false
 				}
 			]
 		},
@@ -169,7 +185,9 @@
 
 <svelte:window onkeydown={handleWindowKeydown} onclick={handleWindowClick} />
 
-{#if onboarding.showWelcome}
+{#if isLoginPage}
+	{@render children()}
+{:else if onboarding.showWelcome}
 	<WelcomeFlow />
 {:else}
 	<a
@@ -358,7 +376,26 @@
 					{/if}
 				</div>
 
-				<div bind:this={helpMenuContainer} data-tour="help-menu" class="relative">
+				<div class="flex items-center gap-2">
+					{#if data.user}
+						<span
+							class="hidden max-w-[180px] truncate rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground xl:inline-block"
+							title={data.user.email ?? undefined}
+						>
+							{data.user.email ?? 'Signed in'}
+						</span>
+						<form method="POST" action="/auth/logout">
+							<button
+								type="submit"
+								class="spring-press inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-secondary"
+							>
+								<LogOut size={13} strokeWidth={2} />
+								<span>Sign out</span>
+							</button>
+						</form>
+					{/if}
+
+					<div bind:this={helpMenuContainer} data-tour="help-menu" class="relative">
 					<button
 						type="button"
 						onclick={() => (helpMenuOpen = !helpMenuOpen)}
@@ -456,6 +493,7 @@
 							</button>
 						</div>
 					{/if}
+					</div>
 				</div>
 			</div>
 
@@ -593,6 +631,17 @@
 						>
 							Re-open welcome setup
 						</button>
+						{#if data.user}
+							<form method="POST" action="/auth/logout">
+								<button
+									type="submit"
+									class="inline-flex items-center gap-1.5 rounded-xl border border-border-strong bg-background px-3 py-2 text-xs font-semibold text-foreground"
+								>
+									<LogOut size={13} strokeWidth={2} />
+									Sign out
+								</button>
+							</form>
+						{/if}
 					</div>
 
 					<p class="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">

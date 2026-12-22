@@ -148,7 +148,7 @@
 		/>
 
 		<!-- Overall Readiness Strip -->
-		<Card class="py-4">
+		<Card padded={false} class="px-5 py-4 sm:px-6">
 			<div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
 				<span class="text-foreground">Overall document readiness</span>
 				<span class="tabular font-mono text-primary">
@@ -325,7 +325,7 @@
 
 		<!-- Grouped Checklist Sections -->
 		{#if filteredGroups.length === 0}
-			<Card class="py-10 text-center">
+			<Card padded={false} class="px-5 py-10 text-center sm:px-6">
 				<p class="text-sm font-medium text-foreground">No tasks match these filters</p>
 				<p class="mt-1 text-xs text-muted-foreground">
 					Try clearing your gate or translation filter to see all {journey.checklist.length} items.

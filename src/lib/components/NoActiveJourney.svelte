@@ -4,7 +4,7 @@
 	import { Compass, Plus } from 'lucide-svelte';
 </script>
 
-<Card class="py-12 text-center">
+<Card padded={false} class="px-5 py-12 text-center sm:px-6">
 	<div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-primary">
 		<Compass size={24} strokeWidth={1.75} />
 	</div>
