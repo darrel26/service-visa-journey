@@ -1,0 +1,17 @@
+# MANAGED FILE: generated from service-template (scripts/sync.sh). Language ecosystems
+# (gomod, npm, cargo, pip...) are stack-specific: add them per repo below the managed block
+# only if you accept `sync.sh --check` reporting drift, or extend the template.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+  - package-ecosystem: "docker"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"

@@ -10,7 +10,7 @@ function isPublicPath(pathname: string): boolean {
 }
 
 const supabaseHandle: Handle = async ({ event, resolve }) => {
-	const { url, anonKey, configured } = getPublicSupabaseConfig();
+	const { url, publishableKey, configured } = getPublicSupabaseConfig();
 	event.locals.supabaseConfigured = configured;
 
 	if (!configured) {
@@ -21,7 +21,7 @@ const supabaseHandle: Handle = async ({ event, resolve }) => {
 		return resolve(event);
 	}
 
-	event.locals.supabase = createServerClient(url, anonKey, {
+	event.locals.supabase = createServerClient(url, publishableKey, {
 		cookies: {
 			getAll: () => event.cookies.getAll(),
 			setAll: (cookiesToSet) => {

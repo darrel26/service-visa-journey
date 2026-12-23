@@ -2,15 +2,15 @@ import { env } from '$env/dynamic/public';
 
 export function getPublicSupabaseConfig(): {
 	url: string;
-	anonKey: string;
+	publishableKey: string;
 	configured: boolean;
 } {
 	const url = (env.PUBLIC_SUPABASE_URL ?? '').trim();
-	const anonKey = (env.PUBLIC_SUPABASE_ANON_KEY ?? '').trim();
+	const publishableKey = (env.PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '').trim();
 	return {
 		url,
-		anonKey,
-		configured: Boolean(url && anonKey)
+		publishableKey,
+		configured: Boolean(url && publishableKey)
 	};
 }
 

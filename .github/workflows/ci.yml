@@ -14,8 +14,8 @@ permissions:
   contents: read
 
 jobs:
-  web:
-    name: Web (SvelteKit / Bun)
+  frontend:
+    name: Frontend (SvelteKit / Bun)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -25,10 +25,13 @@ jobs:
           bun-version: "latest"
 
       - name: Install dependencies
+        working-directory: frontend
         run: bun install --frozen-lockfile
 
       - name: Type and Svelte checks
+        working-directory: frontend
         run: bun run check
 
       - name: Build production bundle
+        working-directory: frontend
         run: bun run build

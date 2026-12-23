@@ -49,7 +49,7 @@
 						<p class="font-semibold">Supabase environment variables missing</p>
 						<p class="mt-0.5">
 							Configure <code class="font-mono">PUBLIC_SUPABASE_URL</code> and
-							<code class="font-mono">PUBLIC_SUPABASE_ANON_KEY</code> (see
+							<code class="font-mono">PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> (see
 							<code class="font-mono">.env.example</code>) to enable sign-in.
 						</p>
 					</div>

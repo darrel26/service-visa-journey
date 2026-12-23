@@ -20,7 +20,7 @@ export const actions: Actions = {
 			return fail(503, {
 				email,
 				error:
-					'Supabase authentication is not configured. Set PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_ANON_KEY in your environment.'
+					'Supabase authentication is not configured. Set PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY in your environment.'
 			});
 		}
 

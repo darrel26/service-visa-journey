@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Default pre-commit hook. Stack-specific services may extend it (e.g. start a test database first)
+# but must keep the deploy-drift check and the lint/test gate.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+echo "[pre-commit] deploy files in sync with service-template..."
+make --no-print-directory deploy-check
+echo "[pre-commit] lint + test..."
+make --no-print-directory lint test
