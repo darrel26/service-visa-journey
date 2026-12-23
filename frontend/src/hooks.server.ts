@@ -16,7 +16,6 @@ const supabaseHandle: Handle = async ({ event, resolve }) => {
 	if (!configured) {
 		event.locals.supabase = null;
 		event.locals.safeGetSession = async () => ({ session: null, user: null });
-		event.locals.session = null;
 		event.locals.user = null;
 		return resolve(event);
 	}
@@ -26,7 +25,14 @@ const supabaseHandle: Handle = async ({ event, resolve }) => {
 			getAll: () => event.cookies.getAll(),
 			setAll: (cookiesToSet) => {
 				cookiesToSet.forEach(({ name, value, options }) => {
-					event.cookies.set(name, value, { ...options, path: '/' });
+					// No browser Supabase client exists, so the session cookies never need JS access.
+					event.cookies.set(name, value, {
+						...options,
+						path: '/',
+						httpOnly: true,
+						sameSite: 'lax',
+						secure: event.url.protocol === 'https:'
+					});
 				});
 			}
 		}
@@ -45,11 +51,7 @@ const supabaseHandle: Handle = async ({ event, resolve }) => {
 			return { session: null, user: null };
 		}
 
-		const {
-			data: { session }
-		} = await supabase.auth.getSession();
-
-		return { session, user };
+		return { session: null, user };
 	};
 
 	return resolve(event, {
@@ -67,8 +69,7 @@ const authGuardHandle: Handle = async ({ event, resolve }) => {
 		return resolve(event);
 	}
 
-	const { session, user } = await event.locals.safeGetSession();
-	event.locals.session = session;
+	const { user } = await event.locals.safeGetSession();
 	event.locals.user = user;
 
 	if (isPublicPath(pathname)) {

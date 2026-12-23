@@ -17,7 +17,14 @@ export function getPublicSupabaseConfig(): {
 export function sanitizeRedirectTarget(raw: string | null | undefined): string {
 	if (!raw) return '/';
 	const trimmed = raw.trim();
-	if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.startsWith('/login')) {
+	if (
+		!trimmed.startsWith('/') ||
+		trimmed.startsWith('//') ||
+		trimmed.startsWith('/login') ||
+		// Backslashes and control characters are normalised to "/" or stripped by browsers,
+		// which turns "/\\evil.com" into a protocol-relative URL.
+		/[\\\u0000-\u001f\u007f]/.test(trimmed)
+	) {
 		return '/';
 	}
 	return trimmed;

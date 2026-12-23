@@ -4,7 +4,7 @@
 
 - [x] 1.1 Install `@supabase/supabase-js` and `@supabase/ssr` via `bun add` and verify `package.json`, `bun.lock`, and `bun run check` succeed cleanly
 - [x] 1.2 Create `supabase/migrations/0001_ielts_core.sql` defining `ielts_exams`, private `ielts_exam_keys` (RLS enabled, zero anon/authenticated policies), `ielts_submissions` (stage CHECK `draft`/`submitted`/`reviewing`/`reviewed`, RLS locking user edits to `draft`), and `ielts_reviews` (user SELECT own, service-role writes), and verify SQL syntax and policy definitions match `specs/supabase-auth/spec.md`
-- [x] 1.3 Add `.env.example` (documenting `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, and local-only `SUPABASE_SERVICE_ROLE_KEY`) and wire `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY` env passthrough into `deploy/compose.prod.yaml`, verifying no service-role key is referenced in Docker or compose files
+- [x] 1.3 Add `.env.example` (documenting `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and local-only `SUPABASE_SECRET_KEY`) and wire `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_PUBLISHABLE_KEY` env passthrough into `deploy/compose.prod.yaml`, verifying no service-role key is referenced in Docker or compose files
 
 ## 2. Whole-App Supabase Authentication (`@supabase/ssr`)
 
@@ -25,7 +25,7 @@
 
 ## 5. Local Agent Skills & Bun CLI Tooling
 
-- [x] 5.1 Create `scripts/ielts/supabase-admin.ts` (loading `PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from local env only) plus `scripts/ielts/list-exams.ts` and `scripts/ielts/publish-exam.ts` (checking `slug` and `topic_fingerprint` uniqueness, validating exam + key JSON, and inserting into `ielts_exams` and `ielts_exam_keys`), and verify CLI dry-run validation rejects duplicate or malformed exam files
+- [x] 5.1 Create `scripts/ielts/supabase-admin.ts` (loading `PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` from local env only) plus `scripts/ielts/list-exams.ts` and `scripts/ielts/publish-exam.ts` (checking `slug` and `topic_fingerprint` uniqueness, validating exam + key JSON, and inserting into `ielts_exams` and `ielts_exam_keys`), and verify CLI dry-run validation rejects duplicate or malformed exam files
 - [x] 5.2 Create `scripts/ielts/scan-submissions.ts` (strictly querying `stage = 'submitted'`), `scripts/ielts/claim-submission.ts` (atomic conditional update `WHERE stage = 'submitted'` -> `'reviewing'`, exporting submission + exam + private key bundle), `scripts/ielts/publish-review.ts` (validating band scores in 0.5 increments, upserting `ielts_reviews`, updating `stage = 'reviewed'` and `reviewed_at`), and `scripts/ielts/reset-submission.ts` (reverting stuck `reviewing` -> `submitted`), and verify `--help` / validation behavior via `bun run`
 - [x] 5.3 Author `.agents/skills/ielts-exam-builder/SKILL.md` (workflow for generating unique 2026–2027 Academic/General Reading, Writing, and Listening exams with uniqueness checks against `list-exams.ts` and publishing via `publish-exam.ts`) and `.agents/skills/ielts-submission-reviewer/SKILL.md` (workflow for scanning `submitted` rows, claiming, grading against official IELTS Band Descriptors + private answer key, and publishing via `publish-review.ts`), and verify both skill files follow repo skill conventions and reference valid script paths
 

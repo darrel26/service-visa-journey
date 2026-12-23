@@ -7,7 +7,7 @@
 | **Last Updated** | 2026-12-20 |
 | **Source Specification** | [INSTRUCTIONS.md](file:///Users/dionisiusdarrel/Documents/Portfolio/service-visa-journey/INSTRUCTIONS.md) |
 | **Operating Model** | Personal / private invite-only web app (creator + trusted friends; zero-to-low operating cost) |
-| **Tech Stack (MVP v1.0)** | Bun + SvelteKit (Svelte 5, `@sveltejs/adapter-bun`) + Supabase Auth (`@supabase/ssr`) & PostgreSQL (RLS) + Docker/Caddy on existing Lighthouse VPS *(AI/LLM deferred to v1.1)* |
+| **Tech Stack (MVP v1.0)** | Bun + SvelteKit (Svelte 5, `@sveltejs/adapter-node`) + Supabase Auth (`@supabase/ssr`) & PostgreSQL (RLS) + Docker/Caddy on existing Lighthouse VPS *(AI/LLM deferred to v1.1)* |
 
 ---
 
@@ -163,7 +163,7 @@ Before launch and on every prompt/model update, the AI system must pass an autom
 | Layer | Selection | Compatibility & Rationale |
 | :--- | :--- | :--- |
 | **Runtime & Package Manager** | **Bun** (1.4+) | Fast installs, native TypeScript execution, `bun test`, and standalone production HTTP server via `Bun.serve`. |
-| **Full-Stack Web Framework** | **SvelteKit (Svelte 5)** + `@sveltejs/adapter-bun` + Tailwind CSS | Lightweight reactive UI with Svelte 5 runes + built-in server routes (`+server.ts`, `+page.server.ts`). Eliminates the need for a separate backend service and keeps container RAM footprint low (~128–256 MB) on the shared 2 GB VPS. *(Fallback: `@sveltejs/adapter-node` if any native dependency requires Node compatibility.)* |
+| **Full-Stack Web Framework** | **SvelteKit (Svelte 5)** + `@sveltejs/adapter-node` + Tailwind CSS | Lightweight reactive UI with Svelte 5 runes + built-in server routes (`+server.ts`, `+page.server.ts`). Eliminates the need for a separate backend service and keeps container RAM footprint low (~128–256 MB) on the shared 2 GB VPS. |
 | **Authentication** | **Supabase Auth** (`@supabase/ssr`) | Official cookie-based SSR auth (`createServerClient` with `getAll`/`setAll` in `hooks.server.ts` + `createBrowserClient`). Invite-only access via disabled public signups in Supabase Dashboard (invite friends by email/magic link or allowlisted OAuth). Eliminates third-party auth SDKs and DuckDNS proxy complexity. |
 | **Database** | **Supabase PostgreSQL** (`@supabase/supabase-js`) | Native Row Level Security (RLS) policies using `(select auth.uid()) = user_id`—zero JWT bridge or extra auth vendor required. |
 | **Background Scheduler** | **In-process Bun cron** (`croner`) or **GitHub Actions scheduled trigger** calling internal `/api/cron/*` | Dispatches 7d/3d/1d WIB reminders and runs the weekly deterministic Home Affairs scraper/diff without adding a separate worker container or paid queue service. |

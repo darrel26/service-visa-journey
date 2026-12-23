@@ -6,14 +6,14 @@ See [proposal.md](./proposal.md) for motivation and capability boundaries.
 
 Currently, `service-visa-journey` is a SvelteKit 2 / Svelte 5 application compiled with `@sveltejs/adapter-node` and deployed as a hardened, read-only, 128 MB distroless Bun container ([Dockerfile](../../../Dockerfile), [compose.prod.yaml](../../../deploy/compose.prod.yaml)). All existing visa/scholarship journey data lives in browser `localStorage` (`journeys_workspace_v2`), there is no authentication layer, and `/healthz` is polled by both Docker `HEALTHCHECK` and the CI/CD live HTTPS smoke check.
 
-Adding whole-app Supabase Auth and a Supabase-backed IELTS exam + local-agent review loop introduces server-side session handling, a relational schema with strict RLS, and a local CLI/skill boundary using `SUPABASE_SERVICE_ROLE_KEY`.
+Adding whole-app Supabase Auth and a Supabase-backed IELTS exam + local-agent review loop introduces server-side session handling, a relational schema with strict RLS, and a local CLI/skill boundary using `SUPABASE_SECRET_KEY`.
 
 ## Goals / Non-Goals
 
 **Goals:**
 - Enforce whole-app authentication via `@supabase/ssr` while keeping `/healthz`, `/login`, and `/auth/callback` publicly reachable.
 - Persist IELTS exams, private answer keys, user submissions with explicit lifecycle stage flags (`draft` -> `submitted` -> `reviewing` -> `reviewed`), and structured reviews in Supabase PostgreSQL with strict RLS.
-- Keep `SUPABASE_SERVICE_ROLE_KEY` strictly on the local workstation for agent scripts—never bundled or injected into the production web container.
+- Keep `SUPABASE_SECRET_KEY` strictly on the local workstation for agent scripts—never bundled or injected into the production web container.
 - Support both Academic and General Training tracks across Reading, Writing, and Listening (with Speaking rendered as `Coming soon`), grounded in 2026–2027 IELTS delivery rules.
 - Make Listening exams usable immediately after generation (with optional audio URLs in Supabase Storage and a built-in browser Web Speech fallback).
 
@@ -56,7 +56,7 @@ Adding whole-app Supabase Auth and a Supabase-backed IELTS exam + local-agent re
 - **Rationale**: Separating deterministic Bun scripts from the agent skills guarantees strict schema validation, atomic stage transitions, and repeatable workflows regardless of which coding agent runs locally.
 
 ### 5. Production Deployment & Container Budget
-- **Choice**: Pass `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_ANON_KEY` via environment variables in `deploy/compose.prod.yaml` (using SvelteKit's `$env/dynamic/public` so the Docker image remains environment-agnostic and builds without needing secret build args). Never pass `SUPABASE_SERVICE_ROLE_KEY` to the container.
+- **Choice**: Pass `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_PUBLISHABLE_KEY` via environment variables in `deploy/compose.prod.yaml` (using SvelteKit's `$env/dynamic/public` so the Docker image remains environment-agnostic and builds without needing secret build args). Never pass `SUPABASE_SECRET_KEY` to the container.
 - **Rationale**: Preserves immutable SHA-tagged GHCR images and stays well within the `128m` RAM / `0.25` CPU container limits.
 
 ## Risks / Trade-offs
@@ -70,7 +70,7 @@ Adding whole-app Supabase Auth and a Supabase-backed IELTS exam + local-agent re
 
 1. Create a Supabase project (or use an existing one), disable public signups in Auth settings, and invite the initial user accounts.
 2. Run `supabase/migrations/0001_ielts_core.sql` in the Supabase SQL Editor (or via `supabase db push`).
-3. Configure `.env` locally (`PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`) and `.env.local` (`SUPABASE_SERVICE_ROLE_KEY`) for local CLI scripts.
+3. Configure `.env` locally (`PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY`) and `.env.local` (`SUPABASE_SECRET_KEY`) for local CLI scripts.
 4. Seed initial unique exams (1 Academic + 1 General Training per active skill) using `scripts/ielts/publish-exam.ts`.
-5. Add `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_ANON_KEY` to the VPS `/opt/service-visa-journey/.env` file before deploying the updated image.
+5. Add `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the VPS `/opt/service-visa-journey/.env` file before deploying the updated image.
 6. **Rollback**: Redeploy previous GHCR SHA tag; database tables remain non-destructive and isolated from existing `localStorage` journeys.

@@ -1,0 +1,31 @@
+/**
+ * Small in-memory failure limiter for the login action.
+ * Supabase sees the server's IP for server-side sign-ins, so its per-IP limits are shared by
+ * every user. This keeps one client from burning that shared budget.
+ * State is per process, which matches the single-container deployment.
+ */
+type Entry = { count: number; resetAt: number };
+
+const buckets = new Map<string, Entry>();
+
+export function isLimited(key: string, max: number, now = Date.now()): number {
+	const entry = buckets.get(key);
+	if (!entry || entry.resetAt <= now) return 0;
+	return entry.count >= max ? Math.ceil((entry.resetAt - now) / 1000) : 0;
+}
+
+export function recordFailure(key: string, windowMs: number, now = Date.now()): void {
+	if (buckets.size > 5000) {
+		for (const [k, v] of buckets) if (v.resetAt <= now) buckets.delete(k);
+	}
+	const entry = buckets.get(key);
+	if (!entry || entry.resetAt <= now) {
+		buckets.set(key, { count: 1, resetAt: now + windowMs });
+	} else {
+		entry.count += 1;
+	}
+}
+
+export function clearFailures(key: string): void {
+	buckets.delete(key);
+}

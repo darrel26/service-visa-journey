@@ -7,7 +7,10 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 	const next = sanitizeRedirectTarget(url.searchParams.get('next'));
 
 	if (code && locals.supabase) {
-		await locals.supabase.auth.exchangeCodeForSession(code);
+		const { error } = await locals.supabase.auth.exchangeCodeForSession(code);
+		if (error) {
+			throw redirect(303, '/login');
+		}
 	}
 
 	throw redirect(303, next);

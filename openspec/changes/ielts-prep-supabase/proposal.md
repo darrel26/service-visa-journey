@@ -34,4 +34,4 @@ Every visa and scholarship journey in `service-visa-journey` (Australia WHV 462,
 - **Dependencies**: Adds `@supabase/supabase-js` and `@supabase/ssr` to `package.json`.
 - **App Code**: Adds `src/hooks.server.ts`, `src/app.d.ts`, `src/lib/supabase/`, `src/routes/login/`, `src/routes/auth/`, `src/routes/ielts/**`, and updates `src/routes/+layout.svelte` and `src/routes/+layout.server.ts` for auth state and IELTS navigation.
 - **Database & Infra**: Adds Supabase SQL migrations (`supabase/migrations/`), `.env.example`, and env var passthrough in `deploy/compose.prod.yaml` (keeping existing 128m/read-only container hardening and `/healthz` intact).
-- **Local Agent Tooling**: Adds `.agents/skills/ielts-exam-builder/SKILL.md`, `.agents/skills/ielts-submission-reviewer/SKILL.md`, and `scripts/ielts/` Bun CLI utilities (using `SUPABASE_SERVICE_ROLE_KEY` locally only—never shipped to the web container).
+- **Local Agent Tooling**: Adds `.agents/skills/ielts-exam-builder/SKILL.md`, `.agents/skills/ielts-submission-reviewer/SKILL.md`, and `scripts/ielts/` Bun CLI utilities (using `SUPABASE_SECRET_KEY` locally only—never shipped to the web container).

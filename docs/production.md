@@ -32,7 +32,7 @@ Variables (`production` environment):
 | Variable | Value |
 | --- | --- |
 | `SITE_URL` | `https://visa.luminoid.duckdns.org` (no trailing slash). Used by the smoke check and appended to the container env. |
-| `FRONTEND_ENV` | Dotenv text, one per line: `ORIGIN=https://visa.luminoid.duckdns.org`, `PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable key>` |
+| `FRONTEND_ENV` | Dotenv text, one per line: `ORIGIN=https://visa.luminoid.duckdns.org`, `PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable key>`, `ADDRESS_HEADER=X-Forwarded-For`, `XFF_DEPTH=1` (the last two let the login rate limiter see the real client IP behind Caddy) |
 | `FRONTEND_BUILD_ARGS` *(optional)* | Build-time args, one `KEY=VALUE` per line. Empty for this service (SvelteKit reads `PUBLIC_*` at runtime). |
 | `FRONTEND_MEM_LIMIT`, `FRONTEND_CPUS` *(optional)* | Previously `128m` / `0.25`. Template defaults are `256m` / `0.50`; set these two variables to keep the old limits. |
 | `TS_CLIENT_ID`, `TS_AUDIENCE`, `VPS_HOST` | Tailscale federated identity client ID and audience for this repo, and the VPS Tailscale name or `100.x.y.z`. Identifiers, not secrets. |

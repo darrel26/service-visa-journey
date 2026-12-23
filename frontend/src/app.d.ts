@@ -6,7 +6,6 @@ declare global {
 			supabase: SupabaseClient | null;
 			supabaseConfigured: boolean;
 			safeGetSession: () => Promise<{ session: Session | null; user: User | null }>;
-			session: Session | null;
 			user: User | null;
 		}
 		interface PageData {

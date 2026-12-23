@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Bun (1.4+) + SvelteKit (Svelte 5, `@sveltejs/adapter-bun`) + Tailwind CSS + Supabase Auth (`@supabase/ssr`) & PostgreSQL (Row Level Security) + in-process Bun cron (`croner`) or GitHub Actions scheduled trigger, deployed as a single hardened Docker container behind the existing shared Caddy edge proxy on a Tencent Cloud Lighthouse VPS.
+Bun (1.4+) + SvelteKit (Svelte 5, `@sveltejs/adapter-node`) + Tailwind CSS + Supabase Auth (`@supabase/ssr`) & PostgreSQL (Row Level Security) + in-process Bun cron (`croner`) or GitHub Actions scheduled trigger, deployed as a single hardened Docker container behind the existing shared Caddy edge proxy on a Tencent Cloud Lighthouse VPS.
 
 ## Users
 
