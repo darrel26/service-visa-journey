@@ -68,11 +68,12 @@
 
 	<!-- Stage Progress Stepper -->
 	<div class="rounded-2xl border border-border bg-card p-4">
-		<p class="mb-3 text-xs font-semibold text-muted-foreground">Review Pipeline Stage</p>
-		<div class="grid grid-cols-4 gap-2">
+		<p id="stage-label" class="mb-3 text-xs font-semibold text-muted-foreground">Review Pipeline Stage</p>
+		<ol aria-labelledby="stage-label" class="grid grid-cols-4 gap-2">
 			{#each stages as st, idx}
 				{const reached = $derived(idx <= currentStageIndex)}
-				<div
+				<li
+					aria-current={idx === currentStageIndex ? 'step' : undefined}
 					class="rounded-xl border px-3 py-2 text-center text-xs font-semibold capitalize {reached
 						? st === 'reviewed'
 							? 'border-ok-border bg-ok-tint text-ok-ink'
@@ -80,9 +81,10 @@
 						: 'border-border bg-background text-muted-foreground'}"
 				>
 					{st}
-				</div>
+					{#if idx < currentStageIndex}<span class="sr-only">(done)</span>{/if}
+				</li>
 			{/each}
-		</div>
+		</ol>
 	</div>
 
 	<!-- Pending Review Banner -->

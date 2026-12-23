@@ -24,6 +24,19 @@
 	let title = $state(TEMPLATE_CATALOG[0].shortName);
 	let cycleLabel = $state(TEMPLATE_CATALOG[0].cycleLabel);
 	let startingBalance = $state(0);
+	let stepHeading: HTMLHeadingElement | undefined = $state();
+	let stepChanged = false;
+
+	// Move focus to the new step's heading so keyboard and screen reader users are not
+	// left on a button that no longer exists.
+	$effect(() => {
+		void step;
+		if (!stepChanged) {
+			stepChanged = true;
+			return;
+		}
+		stepHeading?.focus();
+	});
 
 	function pickTemplate(tpl: JourneyTemplate) {
 		selectedTemplate = tpl;
@@ -67,7 +80,7 @@
 	}
 </script>
 
-<div class="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
+<main class="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
 	<div class="mx-auto max-w-4xl space-y-6">
 		<!-- Top Brand + Skip -->
 		<div class="flex items-center justify-between">
@@ -93,34 +106,40 @@
 		</div>
 
 		<!-- Step Indicator -->
-		<div class="flex items-center gap-3 text-xs font-semibold">
-			<span
+		<ol aria-label="Setup steps" class="flex items-center gap-3 text-xs font-semibold">
+			<li
+				aria-current={step === 1 ? 'step' : undefined}
 				class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 {step === 1
 					? 'bg-primary text-primary-foreground'
 					: 'bg-ok-tint text-ok'}"
 			>
 				{#if step === 2}
-					<Check size={13} strokeWidth={2.5} />
+					<Check size={13} strokeWidth={2.5} aria-hidden="true" />
+					<span class="sr-only">Done:</span>
 				{:else}
 					<span class="tabular font-mono">1</span>
 				{/if}
 				Choose your pathway
-			</span>
-			<span class="h-px w-6 bg-border-strong"></span>
-			<span
+			</li>
+			<li aria-hidden="true" class="h-px w-6 bg-border-strong"></li>
+			<li
+				aria-current={step === 2 ? 'step' : undefined}
 				class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 {step === 2
 					? 'bg-primary text-primary-foreground'
 					: 'bg-secondary text-muted-foreground'}"
 			>
 				<span class="tabular font-mono">2</span>
 				Quick 3-field setup
-			</span>
-		</div>
+			</li>
+		</ol>
 
 		{#if step === 1}
 			<div class="space-y-5">
 				<div class="max-w-2xl">
-					<h1 class="text-balance text-3xl font-extrabold tracking-tight text-foreground">
+					<h1
+						bind:this={stepHeading}
+						tabindex="-1"
+						class="text-balance text-3xl font-extrabold tracking-tight text-foreground focus:outline-none">
 						Let’s set up your application workspace
 					</h1>
 					<p class="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground">
@@ -152,9 +171,9 @@
 									</span>
 								</div>
 
-								<h2 class="mt-3 text-base font-bold tracking-tight text-foreground">
+								<span class="mt-3 block text-base font-bold tracking-tight text-foreground">
 									{tpl.name}
-								</h2>
+								</span>
 								<p class="mt-1.5 text-pretty text-xs leading-relaxed text-muted-foreground">
 									{tpl.summary}
 								</p>
@@ -189,7 +208,10 @@
 				<div class="flex flex-wrap items-start justify-between gap-3">
 					<div>
 						<Badge variant="default">{selectedTemplate.name}</Badge>
-						<h1 class="mt-3 text-balance text-2xl font-extrabold tracking-tight text-foreground">
+						<h1
+							bind:this={stepHeading}
+							tabindex="-1"
+							class="mt-3 text-balance text-2xl font-extrabold tracking-tight text-foreground focus:outline-none">
 							Three quick details to personalize your desk
 						</h1>
 						<p class="mt-1 text-pretty text-sm text-muted-foreground">
@@ -267,7 +289,7 @@
 						<button
 							type="button"
 							onclick={() => launchWorkspace(false)}
-							class="text-xs font-semibold text-muted-foreground hover:text-foreground"
+							class="min-h-6 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground"
 						>
 							Open workspace without tour
 						</button>
@@ -280,4 +302,4 @@
 			</Card>
 		{/if}
 	</div>
-</div>
+</main>

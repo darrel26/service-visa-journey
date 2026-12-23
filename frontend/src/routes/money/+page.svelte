@@ -473,7 +473,7 @@
 										type="button"
 										onclick={() => workspace.removeReferenceCost(idx)}
 										aria-label="Remove {cost.label}"
-										class="mt-0.5 rounded-md p-1 text-muted-foreground hover:bg-secondary hover:text-danger"
+										class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-danger"
 									>
 										<Trash2 size={13} strokeWidth={2} />
 									</button>

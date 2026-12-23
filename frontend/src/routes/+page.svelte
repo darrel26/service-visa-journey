@@ -415,7 +415,7 @@
 									<button
 										type="button"
 										onclick={() => workspace.cycleItemStatus(nextStepItem.item.id)}
-										aria-label="Cycle status for {nextStepItem.item.title}"
+										aria-label="Cycle status for {nextStepItem.item.title} (now {nextStepItem.item.status.replace('_', ' ')})"
 										class="spring-press mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors {nextStepItem
 											.item.status === 'in_progress'
 											? 'border-primary bg-primary text-primary-foreground'
@@ -676,7 +676,7 @@
 											type="button"
 											onclick={() => workspace.removeMilestone(ms.id)}
 											aria-label="Remove {ms.label}"
-											class="rounded-md p-1 text-muted-foreground hover:bg-secondary hover:text-danger"
+											class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-danger"
 										>
 											<Trash2 size={12} strokeWidth={2} />
 										</button>

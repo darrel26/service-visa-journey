@@ -146,6 +146,7 @@
 				{#each workspace.journeys as j (j.id)}
 					<button
 						type="button"
+						aria-current={j.id === workspace.activeJourney?.id ? 'true' : undefined}
 						onclick={() => openExisting(j.id)}
 						class="spring-press flex items-start justify-between gap-3 rounded-2xl border p-4 text-left transition-colors {j.id ===
 						workspace.activeJourney?.id
@@ -315,6 +316,7 @@
 		{#each categories as cat}
 			<button
 				type="button"
+				aria-pressed={selectedCategory === cat.id}
 				onclick={() => (selectedCategory = cat.id)}
 				class="spring-press rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors {selectedCategory ===
 				cat.id

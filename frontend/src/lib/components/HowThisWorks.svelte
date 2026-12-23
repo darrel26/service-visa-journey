@@ -35,6 +35,7 @@
 		<button
 			type="button"
 			aria-expanded={isOpen}
+			aria-controls="guide-{pageKey}"
 			onclick={() => onboarding.toggleGuide(pageKey)}
 			class="flex min-w-0 flex-1 items-center gap-2.5 text-left"
 		>
@@ -71,7 +72,7 @@
 	</div>
 
 	{#if isOpen}
-		<div class="border-t border-border bg-background/60 px-5 py-4">
+		<div id="guide-{pageKey}" class="border-t border-border bg-background/60 px-5 py-4">
 			<p class="text-xs font-medium text-muted-foreground">
 				<strong class="text-foreground">When to use it:</strong>
 				{whenToUse}

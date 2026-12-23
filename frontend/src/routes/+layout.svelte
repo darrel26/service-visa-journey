@@ -34,6 +34,9 @@
 	let helpMenuOpen = $state(false);
 	let switcherContainer: HTMLDivElement | undefined = $state();
 	let helpMenuContainer: HTMLDivElement | undefined = $state();
+	let switcherButton: HTMLButtonElement | undefined = $state();
+	let helpMenuButton: HTMLButtonElement | undefined = $state();
+	let mobileMenuButton: HTMLButtonElement | undefined = $state();
 
 	const activeJourney = $derived(workspace.activeJourney);
 	const activeTemplate = $derived(workspace.activeTemplate);
@@ -165,10 +168,18 @@
 	}
 
 	function handleWindowKeydown(e: KeyboardEvent) {
-		if (e.key === 'Escape') {
+		if (e.key !== 'Escape') return;
+		if (switcherOpen) {
 			switcherOpen = false;
-			mobileMenuOpen = false;
+			switcherButton?.focus();
+		}
+		if (helpMenuOpen) {
 			helpMenuOpen = false;
+			helpMenuButton?.focus();
+		}
+		if (mobileMenuOpen) {
+			mobileMenuOpen = false;
+			mobileMenuButton?.focus();
 		}
 	}
 
@@ -231,7 +242,7 @@
 				<button
 					type="button"
 					onclick={() => (switcherOpen = !switcherOpen)}
-					aria-haspopup="menu"
+					bind:this={switcherButton}
 					aria-expanded={switcherOpen}
 					aria-controls="desktop-journey-switcher"
 					class="spring-press flex w-full items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-left hover:border-border-strong"
@@ -256,7 +267,6 @@
 				{#if switcherOpen}
 					<div
 						id="desktop-journey-switcher"
-						role="menu"
 						class="absolute inset-x-4 top-[calc(100%-6px)] z-40 rounded-2xl border border-border-strong bg-popover p-1.5 shadow-lg"
 					>
 						<div class="px-2.5 py-1.5 text-xs font-semibold text-muted-foreground">
@@ -269,7 +279,7 @@
 								{#each workspace.journeys as j (j.id)}
 									<button
 										type="button"
-										role="menuitem"
+										aria-current={j.id === activeJourney?.id ? 'true' : undefined}
 										onclick={() => selectJourney(j.id)}
 										class="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs transition-colors {j.id ===
 										activeJourney?.id
@@ -292,7 +302,6 @@
 						<div class="mt-1 border-t border-border pt-1">
 							<a
 								href="/templates"
-								role="menuitem"
 								onclick={() => (switcherOpen = false)}
 								class="flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-primary hover:bg-accent"
 							>
@@ -398,9 +407,10 @@
 					<div bind:this={helpMenuContainer} data-tour="help-menu" class="relative">
 					<button
 						type="button"
+						bind:this={helpMenuButton}
 						onclick={() => (helpMenuOpen = !helpMenuOpen)}
-						aria-haspopup="menu"
 						aria-expanded={helpMenuOpen}
+						aria-controls="help-menu-panel"
 						class="spring-press inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground hover:bg-secondary"
 					>
 						<HelpCircle size={14} strokeWidth={2} class="text-primary" />
@@ -414,14 +424,14 @@
 
 					{#if helpMenuOpen}
 						<div
-							role="menu"
+							id="help-menu-panel"
 							class="absolute right-0 mt-2 w-64 rounded-2xl border border-border-strong bg-popover p-1.5 shadow-lg"
 						>
 							<button
 								type="button"
-								role="menuitem"
 								onclick={() => {
 									helpMenuOpen = false;
+									helpMenuButton?.focus();
 									onboarding.startTour('global');
 								}}
 								class="flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left hover:bg-secondary"
@@ -439,9 +449,9 @@
 
 							<button
 								type="button"
-								role="menuitem"
 								onclick={() => {
 									helpMenuOpen = false;
+									helpMenuButton?.focus();
 									onboarding.startTour(currentPageTourId);
 								}}
 								class="flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left hover:bg-secondary"
@@ -459,9 +469,9 @@
 
 							<button
 								type="button"
-								role="menuitem"
 								onclick={() => {
 									helpMenuOpen = false;
+									helpMenuButton?.focus();
 									onboarding.expandAllGuides();
 								}}
 								class="flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left hover:bg-secondary"
@@ -481,9 +491,9 @@
 
 							<button
 								type="button"
-								role="menuitem"
 								onclick={() => {
 									helpMenuOpen = false;
+									helpMenuButton?.focus();
 									onboarding.reopenWelcome();
 								}}
 								class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -545,6 +555,7 @@
 					onclick={() => (mobileMenuOpen = !mobileMenuOpen)}
 					aria-expanded={mobileMenuOpen}
 					aria-controls="mobile-nav-drawer"
+					bind:this={mobileMenuButton}
 					aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
 					class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground hover:bg-secondary"
 				>
@@ -565,6 +576,7 @@
 								{#each workspace.journeys as j (j.id)}
 									<button
 										type="button"
+										aria-current={j.id === activeJourney?.id ? 'true' : undefined}
 										onclick={() => selectJourney(j.id)}
 										class="rounded-xl border px-3 py-1.5 text-xs font-medium {j.id ===
 										activeJourney?.id
@@ -615,6 +627,7 @@
 							type="button"
 							onclick={() => {
 								mobileMenuOpen = false;
+								mobileMenuButton?.focus();
 								onboarding.startTour('global');
 							}}
 							class="rounded-xl bg-accent px-3 py-2 text-xs font-semibold text-accent-foreground"
@@ -625,6 +638,7 @@
 							type="button"
 							onclick={() => {
 								mobileMenuOpen = false;
+								mobileMenuButton?.focus();
 								onboarding.reopenWelcome();
 							}}
 							class="rounded-xl border border-border px-3 py-2 text-xs font-medium text-muted-foreground"

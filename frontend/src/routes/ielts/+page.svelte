@@ -141,6 +141,7 @@
 			>
 				<button
 					type="button"
+					aria-pressed={selectedTrack === 'academic'}
 					onclick={() => (trackOverride = 'academic')}
 					class="rounded-lg px-3.5 py-1.5 text-xs font-semibold transition {selectedTrack ===
 					'academic'
@@ -151,6 +152,7 @@
 				</button>
 				<button
 					type="button"
+					aria-pressed={selectedTrack === 'general'}
 					onclick={() => (trackOverride = 'general')}
 					class="rounded-lg px-3.5 py-1.5 text-xs font-semibold transition {selectedTrack ===
 					'general'
@@ -208,6 +210,7 @@
 			<!-- Reading -->
 			<button
 				type="button"
+				aria-pressed={activeSkillFilter === 'reading'}
 				onclick={() => (activeSkillFilter = activeSkillFilter === 'reading' ? 'all' : 'reading')}
 				class="spring-press flex flex-col justify-between rounded-2xl border p-5 text-left transition {activeSkillFilter ===
 				'reading'
@@ -227,7 +230,7 @@
 							Ready
 						</span>
 					</div>
-					<h3 class="mt-4 text-base font-bold text-foreground">Reading</h3>
+					<span class="mt-4 block text-base font-bold text-foreground">Reading</span>
 					<p class="mt-1 text-xs leading-relaxed text-muted-foreground">
 						{selectedTrack === 'academic'
 							? '3 long analytical passages (60 min, 40 Qs) in split-screen computer format.'
@@ -245,6 +248,7 @@
 			<!-- Writing -->
 			<button
 				type="button"
+				aria-pressed={activeSkillFilter === 'writing'}
 				onclick={() => (activeSkillFilter = activeSkillFilter === 'writing' ? 'all' : 'writing')}
 				class="spring-press flex flex-col justify-between rounded-2xl border p-5 text-left transition {activeSkillFilter ===
 				'writing'
@@ -264,7 +268,7 @@
 							Ready
 						</span>
 					</div>
-					<h3 class="mt-4 text-base font-bold text-foreground">Writing</h3>
+					<span class="mt-4 block text-base font-bold text-foreground">Writing</span>
 					<p class="mt-1 text-xs leading-relaxed text-muted-foreground">
 						{selectedTrack === 'academic'
 							? 'Task 1 data/process report (150w+) & Task 2 essay (250w+, 60 min).'
@@ -282,6 +286,7 @@
 			<!-- Listening -->
 			<button
 				type="button"
+				aria-pressed={activeSkillFilter === 'listening'}
 				onclick={() =>
 					(activeSkillFilter = activeSkillFilter === 'listening' ? 'all' : 'listening')}
 				class="spring-press flex flex-col justify-between rounded-2xl border p-5 text-left transition {activeSkillFilter ===
@@ -302,7 +307,7 @@
 							Shared
 						</span>
 					</div>
-					<h3 class="mt-4 text-base font-bold text-foreground">Listening</h3>
+					<span class="mt-4 block text-base font-bold text-foreground">Listening</span>
 					<p class="mt-1 text-xs leading-relaxed text-muted-foreground">
 						4 recordings (30 min + 2 min digital review, 40 Qs). Identical for Academic &amp;
 						General Training.
@@ -318,8 +323,7 @@
 
 			<!-- Speaking (Coming soon) -->
 			<div
-				aria-disabled="true"
-				class="flex flex-col justify-between rounded-2xl border border-dashed border-border-strong bg-secondary/50 p-5 opacity-80"
+				class="flex flex-col justify-between rounded-2xl border border-dashed border-border-strong bg-secondary/50 p-5"
 			>
 				<div>
 					<div class="flex items-center justify-between">
@@ -334,7 +338,7 @@
 							Coming soon
 						</span>
 					</div>
-					<h3 class="mt-4 text-base font-bold text-foreground">Speaking</h3>
+					<span class="mt-4 block text-base font-bold text-foreground">Speaking</span>
 					<p class="mt-1 text-xs leading-relaxed text-muted-foreground">
 						Part 1–3 interview &amp; cue card simulator with structured examiner feedback is planned
 						for the next release.

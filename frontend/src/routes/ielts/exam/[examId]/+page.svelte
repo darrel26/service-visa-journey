@@ -31,6 +31,19 @@
 	let activeListeningTab = $state(0);
 	let confirmingSubmit = $state(false);
 	let speakingPartId = $state<string | null>(null);
+	let confirmHeading: HTMLHeadingElement | undefined = $state();
+	let submitTrigger: HTMLButtonElement | undefined = $state();
+
+	function openConfirm() {
+		confirmingSubmit = true;
+		// Wait for the panel to render, then move focus to it.
+		queueMicrotask(() => requestAnimationFrame(() => confirmHeading?.focus()));
+	}
+
+	function closeConfirm() {
+		confirmingSubmit = false;
+		submitTrigger?.focus();
+	}
 
 	$effect(() => {
 		const formSubId =
@@ -61,6 +74,10 @@
 
 	const remainingSeconds = $derived(Math.max(0, totalSeconds - elapsedSeconds));
 	const isOvertime = $derived(elapsedSeconds > totalSeconds);
+	// Announced once per threshold, not every second.
+	const timeAlert = $derived(
+		isOvertime ? 'Time is up.' : remainingSeconds <= 300 ? 'Five minutes or less remaining.' : ''
+	);
 
 	function formatTimer(sec: number): string {
 		const m = Math.floor(sec / 60);
@@ -162,13 +179,16 @@
 							? 'border-warn-border bg-warn-tint text-warn-ink'
 							: 'border-border bg-background text-foreground'}"
 				>
-					<Clock size={14} />
-					<span>{isOvertime ? '00:00 (Over)' : formatTimer(remainingSeconds)}</span>
+					<Clock size={14} aria-hidden="true" />
+					<span role="timer" aria-label="Time remaining">
+						{isOvertime ? '00:00 (Over)' : formatTimer(remainingSeconds)}
+					</span>
+					<span role="status" class="sr-only">{timeAlert}</span>
 					<button
 						type="button"
 						onclick={() => (timerRunning = !timerRunning)}
 						aria-label={timerRunning ? 'Pause timer' : 'Resume timer'}
-						class="rounded-md p-0.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+						class="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground"
 					>
 						{#if timerRunning}
 							<Pause size={13} />
@@ -194,7 +214,10 @@
 
 				<button
 					type="button"
-					onclick={() => (confirmingSubmit = true)}
+					bind:this={submitTrigger}
+					aria-expanded={confirmingSubmit}
+					aria-controls="confirm-submit"
+					onclick={openConfirm}
 					class="spring-press inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
 				>
 					<Send size={13} />
@@ -205,6 +228,7 @@
 
 		{#if form && 'saved' in form && form.saved}
 			<div
+				role="status"
 				class="mt-3 flex items-center gap-2 rounded-xl border border-ok-border bg-ok-tint px-3 py-2 text-xs font-medium text-ok-ink"
 			>
 				<CheckCircle2 size={14} />
@@ -225,12 +249,19 @@
 
 	<!-- Submit Confirmation Modal/Bar -->
 	{#if confirmingSubmit}
-		<div
-			role="dialog"
-			aria-modal="true"
+		<section
+			id="confirm-submit"
+			aria-labelledby="confirm-submit-title"
 			class="rounded-2xl border-2 border-primary bg-card p-5 shadow-md"
 		>
-			<h2 class="text-base font-bold text-foreground">Confirm final submission?</h2>
+			<h2
+				id="confirm-submit-title"
+				bind:this={confirmHeading}
+				tabindex="-1"
+				class="text-base font-bold text-foreground focus:outline-none"
+			>
+				Confirm final submission?
+			</h2>
 			<p class="mt-1 text-xs leading-relaxed text-muted-foreground">
 				Submitting transitions this attempt from <code class="font-mono">draft</code> to
 				<code class="font-mono">submitted</code> and locks your answers so your local reviewer
@@ -254,20 +285,20 @@
 				</form>
 				<button
 					type="button"
-					onclick={() => (confirmingSubmit = false)}
+					onclick={closeConfirm}
 					class="rounded-xl border border-border px-4 py-2 text-xs font-semibold text-foreground hover:bg-secondary"
 				>
 					Keep editing
 				</button>
 			</div>
-		</div>
+		</section>
 	{/if}
 
 	<!-- Question Renderer Helper Snippet -->
 	{#snippet questionInput(q: IeltsQuestion)}
 		<div class="rounded-xl border border-border bg-background p-4">
 			<div class="flex items-start justify-between gap-2">
-				<p class="text-sm font-semibold text-foreground">
+				<p id="q-{q.id}-prompt" class="text-sm font-semibold text-foreground">
 					<span class="mr-1.5 font-mono text-xs text-primary">Q{q.number}.</span>
 					{q.prompt}
 				</p>
@@ -281,11 +312,16 @@
 			</div>
 
 			{#if q.instruction}
-				<p class="mt-1 text-xs text-muted-foreground">{q.instruction}</p>
+				<p id="q-{q.id}-instruction" class="mt-1 text-xs text-muted-foreground">{q.instruction}</p>
 			{/if}
 
 			{#if q.options && q.options.length > 0}
-				<div class="mt-3 space-y-1.5">
+				<div
+					role="radiogroup"
+					aria-labelledby="q-{q.id}-prompt"
+					aria-describedby={q.instruction ? `q-${q.id}-instruction` : undefined}
+					class="mt-3 space-y-1.5"
+				>
 					{#each q.options as opt}
 						<label
 							class="flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 text-xs transition {answers[
@@ -307,10 +343,11 @@
 					{/each}
 				</div>
 			{:else if q.kind === 'true_false_ng'}
-				<div class="mt-3 flex flex-wrap gap-2">
+				<div role="group" aria-labelledby="q-{q.id}-prompt" class="mt-3 flex flex-wrap gap-2">
 					{#each ['TRUE', 'FALSE', 'NOT GIVEN'] as choice}
 						<button
 							type="button"
+							aria-pressed={answers[q.id] === choice}
 							onclick={() => setAnswer(q.id, choice)}
 							class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition {answers[
 								q.id
@@ -323,10 +360,11 @@
 					{/each}
 				</div>
 			{:else if q.kind === 'yes_no_ng'}
-				<div class="mt-3 flex flex-wrap gap-2">
+				<div role="group" aria-labelledby="q-{q.id}-prompt" class="mt-3 flex flex-wrap gap-2">
 					{#each ['YES', 'NO', 'NOT GIVEN'] as choice}
 						<button
 							type="button"
+							aria-pressed={answers[q.id] === choice}
 							onclick={() => setAnswer(q.id, choice)}
 							class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition {answers[
 								q.id
@@ -343,8 +381,10 @@
 					type="text"
 					value={answers[q.id] ?? ''}
 					oninput={(e) => setAnswer(q.id, e.currentTarget.value)}
+					aria-labelledby="q-{q.id}-prompt"
+					aria-describedby={q.instruction ? `q-${q.id}-instruction` : undefined}
 					placeholder="Type your answer…"
-					class="mt-3 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+					class="mt-3 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm text-foreground focus:border-primary"
 				/>
 			{/if}
 		</div>
@@ -356,10 +396,11 @@
 			{exam.payload.instructions}
 		</div>
 
-		<div class="flex flex-wrap gap-2">
+		<div role="group" aria-label="Reading passages" class="flex flex-wrap gap-2">
 			{#each exam.payload.passages as passage, idx (passage.id)}
 				<button
 					type="button"
+					aria-pressed={activeReadingTab === idx}
 					onclick={() => (activeReadingTab = idx)}
 					class="rounded-xl border px-3.5 py-2 text-xs font-semibold transition {activeReadingTab ===
 					idx
@@ -374,14 +415,17 @@
 		{const currentPassage = $derived(exam.payload.passages[activeReadingTab] ?? exam.payload.passages[0])}
 		{#if currentPassage}
 			<div class="grid gap-6 lg:grid-cols-2">
-				<!-- Passage Pane -->
+				<!-- Passage Pane: it scrolls on its own, so keyboard users need to be able to focus it (WCAG 2.1.1). -->
+				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 				<article
+					tabindex="0"
+					aria-labelledby="passage-title"
 					class="max-h-[72vh] overflow-y-auto rounded-2xl border border-border bg-card p-6"
 				>
 					<p class="text-xs font-semibold uppercase tracking-wide text-primary">
 						{currentPassage.label}
 					</p>
-					<h2 class="mt-1 text-xl font-extrabold tracking-tight text-foreground">
+					<h2 id="passage-title" class="mt-1 text-xl font-extrabold tracking-tight text-foreground">
 						{currentPassage.title}
 					</h2>
 					{#if currentPassage.subtitle}
@@ -423,24 +467,28 @@
 				<section class="rounded-2xl border border-border bg-card p-5 sm:p-6">
 					<div class="flex flex-wrap items-start justify-between gap-3">
 						<div>
-							<span
-								class="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-accent-foreground"
+							<h2
+								id="task-{task.id}-title"
+								class="inline-block rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-accent-foreground"
 							>
 								{task.title} · ~{task.recommendedMinutes} min
-							</span>
+							</h2>
 							<p class="mt-1 text-xs text-muted-foreground">{task.weightNote}</p>
 						</div>
 						<div
+							id="task-{task.id}-count"
 							class="rounded-xl border px-3 py-1.5 font-mono text-xs font-bold {meetsMin
 								? 'border-ok-border bg-ok-tint text-ok-ink'
 								: 'border-warn-border bg-warn-tint text-warn-ink'}"
 						>
-							{wc} / {task.minWords}+ words
+							{wc} / {task.minWords}+ words<span class="sr-only">
+								{meetsMin ? ', minimum reached' : ', below minimum'}</span
+							>
 						</div>
 					</div>
 
 					<div class="mt-4 rounded-xl border border-border bg-background p-4 text-sm leading-6 text-foreground">
-						<p class="whitespace-pre-line font-medium">{task.prompt}</p>
+						<p id="task-{task.id}-prompt" class="whitespace-pre-line font-medium">{task.prompt}</p>
 						{#if task.visualDataSummary}
 							<div class="mt-3 rounded-lg border border-border bg-card p-3 font-mono text-xs whitespace-pre-line text-muted-foreground">
 								{task.visualDataSummary}
@@ -465,8 +513,10 @@
 						rows={task.id === 'task2' ? 14 : 10}
 						value={text}
 						oninput={(e) => setAnswer(task.id, e.currentTarget.value)}
+						aria-labelledby="task-{task.id}-title"
+						aria-describedby="task-{task.id}-prompt task-{task.id}-count"
 						placeholder={`Write your ${task.title} response here (at least ${task.minWords} words)…`}
-						class="mt-4 w-full rounded-xl border border-input bg-background p-4 text-sm leading-7 text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+						class="mt-4 w-full rounded-xl border border-input bg-background p-4 text-sm leading-7 text-foreground focus:border-primary"
 					></textarea>
 				</section>
 			{/each}
@@ -482,10 +532,11 @@
 			{/if}
 		</div>
 
-		<div class="flex flex-wrap gap-2">
+		<div role="group" aria-label="Listening parts" class="flex flex-wrap gap-2">
 			{#each exam.payload.parts as part, idx (part.id)}
 				<button
 					type="button"
+					aria-pressed={activeListeningTab === idx}
 					onclick={() => {
 						stopSpeech();
 						activeListeningTab = idx;

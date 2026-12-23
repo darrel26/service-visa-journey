@@ -333,7 +333,7 @@
 										type="button"
 										onclick={() => workspace.removeOfficialSource(source.id)}
 										aria-label="Remove {source.title}"
-										class="rounded-lg p-1.5 text-muted-foreground hover:bg-secondary hover:text-danger"
+										class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-danger"
 									>
 										<Trash2 size={13} strokeWidth={2} />
 									</button>

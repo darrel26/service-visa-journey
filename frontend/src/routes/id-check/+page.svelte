@@ -201,7 +201,7 @@
 										type="button"
 										onclick={() => workspace.removeIdCheckDocument(doc.id)}
 										aria-label="Remove {doc.label} column"
-										class="text-muted-foreground hover:text-danger"
+										class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-danger"
 									>
 										<Trash2 size={12} strokeWidth={2} />
 									</button>
@@ -239,7 +239,7 @@
 										type="button"
 										onclick={() => workspace.removeIdCheckField(f.key)}
 										aria-label="Remove {f.label} field"
-										class="text-muted-foreground hover:text-danger"
+										class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-danger"
 									>
 										<Trash2 size={12} strokeWidth={2} />
 									</button>

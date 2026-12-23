@@ -8,7 +8,7 @@
 	let errorEl = $state<HTMLElement | null>(null);
 
 	const inputClass =
-		'min-h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-base text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30 aria-[invalid=true]:border-danger sm:text-sm';
+		'min-h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-base text-foreground transition focus:border-primary aria-[invalid=true]:border-danger sm:text-sm';
 
 	// Back/forward cache can restore the page with the button stuck on "Signing in…".
 	onMount(() => {
@@ -28,7 +28,7 @@
 	<title>Sign in — Mobility Prep</title>
 </svelte:head>
 
-<div class="flex min-h-dvh items-center justify-center bg-background px-4 py-12">
+<main class="flex min-h-dvh items-center justify-center bg-background px-4 py-12">
 	<div class="w-full max-w-md">
 		<div class="mb-6 flex items-center justify-center gap-2.5">
 			<span
@@ -156,4 +156,4 @@
 			Private invite-only tool. Public sign-ups are disabled.
 		</p>
 	</div>
-</div>
+</main>

@@ -349,7 +349,7 @@
 									type="button"
 									onclick={() => workspace.removeMilestone(ms.id)}
 									aria-label="Remove {ms.label}"
-									class="rounded-md p-1 text-muted-foreground hover:bg-secondary hover:text-danger"
+									class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-danger"
 								>
 									<Trash2 size={13} strokeWidth={2} />
 								</button>

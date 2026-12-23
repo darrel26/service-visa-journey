@@ -178,6 +178,10 @@
 	let targetRect = $state<{ top: number; left: number; width: number; height: number } | null>(null);
 	let viewportW = $state(1280);
 	let viewportH = $state(800);
+	let card: HTMLDivElement | undefined = $state();
+	// Element that had focus when the tour opened; focus goes back there when it closes.
+	let returnFocus: HTMLElement | null = null;
+	let wasOpen = false;
 
 	async function measureTarget() {
 		if (!currentStep) {
@@ -224,15 +228,43 @@
 		void onboarding.stepIndex;
 		void page.url.pathname;
 		if (onboarding.activeTour) {
-			measureTarget();
+			if (!wasOpen) {
+				wasOpen = true;
+				returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+			}
+			// Focus the card after measuring: a step that navigates resets focus to the body.
+			measureTarget().then(() => card?.focus({ preventScroll: true }));
 		} else {
 			targetRect = null;
+			if (wasOpen) {
+				wasOpen = false;
+				if (returnFocus?.isConnected) returnFocus.focus();
+				returnFocus = null;
+			}
 		}
 	});
 
+	function trapTab(e: KeyboardEvent) {
+		if (!card) return;
+		const focusable = [...card.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]')];
+		if (focusable.length === 0) return;
+		const first = focusable[0];
+		const last = focusable[focusable.length - 1];
+		const active = document.activeElement;
+		if (e.shiftKey && (active === first || active === card)) {
+			e.preventDefault();
+			last.focus();
+		} else if (!e.shiftKey && (active === last || !card.contains(active))) {
+			e.preventDefault();
+			first.focus();
+		}
+	}
+
 	function handleKeydown(e: KeyboardEvent) {
 		if (!onboarding.activeTour) return;
-		if (e.key === 'Escape') {
+		if (e.key === 'Tab') {
+			trapTab(e);
+		} else if (e.key === 'Escape') {
 			onboarding.endTour(false);
 		} else if (e.key === 'ArrowRight') {
 			e.preventDefault();
@@ -281,7 +313,8 @@
 	<div
 		role="dialog"
 		aria-modal="true"
-		aria-label="Product tour: {currentStep.title}"
+		aria-labelledby="tour-step tour-title"
+		aria-describedby="tour-body"
 		class="fixed inset-0 z-50"
 	>
 		<!-- Dimmed backdrop with smooth cutout spotlight -->
@@ -305,11 +338,14 @@
 
 		<!-- Animated Floating Popover Card -->
 		<div
-			class="fixed z-50 rounded-2xl border border-border-strong bg-card p-5 shadow-xl transition-all duration-300"
+			bind:this={card}
+			tabindex="-1"
+			class="fixed z-50 rounded-2xl border border-border-strong bg-card p-5 shadow-xl transition-all duration-300 focus:outline-none"
 			style={popoverStyle}
 		>
 			<div class="flex items-center justify-between gap-2">
 				<span
+					id="tour-step"
 					class="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground"
 				>
 					<Sparkles size={12} strokeWidth={2} />
@@ -325,13 +361,13 @@
 				</button>
 			</div>
 
-			<h2 class="mt-3 text-base font-bold tracking-tight text-foreground">{currentStep.title}</h2>
-			<p class="mt-1.5 text-pretty text-sm leading-relaxed text-muted-foreground">
+			<h2 id="tour-title" class="mt-3 text-base font-bold tracking-tight text-foreground">{currentStep.title}</h2>
+			<p id="tour-body" class="mt-1.5 text-pretty text-sm leading-relaxed text-muted-foreground">
 				{currentStep.body}
 			</p>
 
 			<!-- Progress dots -->
-			<div class="mt-4 flex items-center gap-1.5">
+			<div class="mt-4 flex items-center gap-1.5" aria-hidden="true">
 				{#each steps as _, idx}
 					<span
 						class="h-1.5 rounded-full transition-all duration-300 {idx === onboarding.stepIndex
@@ -347,7 +383,7 @@
 				<button
 					type="button"
 					onclick={() => onboarding.endTour(false)}
-					class="text-xs font-semibold text-muted-foreground hover:text-foreground"
+					class="min-h-6 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground"
 				>
 					Skip tour
 				</button>

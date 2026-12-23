@@ -133,7 +133,7 @@
 				step="0.5"
 				value={prediction.target ?? ''}
 				placeholder="e.g. 6.5"
-				class="w-24 rounded-lg border border-input bg-card px-2.5 py-1.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+				class="w-24 rounded-lg border border-input bg-card px-2.5 py-1.5 text-sm text-foreground focus:border-primary"
 			/>
 			<button
 				type="submit"

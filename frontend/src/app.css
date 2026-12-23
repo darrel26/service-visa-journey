@@ -172,6 +172,12 @@
 		outline-offset: 2px;
 	}
 
+	/* Chromium focuses the inner date/time fields, so :focus-visible never matches the input itself. */
+	input:is([type='date'], [type='time'], [type='datetime-local'], [type='month']):focus-within {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+	}
+
 	::-webkit-scrollbar {
 		width: 8px;
 		height: 8px;

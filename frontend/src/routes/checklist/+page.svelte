@@ -275,9 +275,10 @@
 			data-tour="checklist-filters"
 			class="flex flex-wrap items-center justify-between gap-3"
 		>
-			<div class="flex flex-wrap items-center gap-1.5">
+			<div role="group" aria-label="Filter by gate" class="flex flex-wrap items-center gap-1.5">
 				<button
 					type="button"
+					aria-pressed={filterGate === 'all'}
 					onclick={() => (filterGate = 'all')}
 					class="spring-press rounded-full border px-3.5 py-1.5 text-xs font-semibold {filterGate ===
 					'all'
@@ -289,6 +290,7 @@
 				{#each template.gates as g (g.id)}
 					<button
 						type="button"
+						aria-pressed={filterGate === g.id}
 						onclick={() => (filterGate = g.id)}
 						class="spring-press rounded-full border px-3.5 py-1.5 text-xs font-semibold {filterGate ===
 						g.id
@@ -301,7 +303,7 @@
 			</div>
 
 			{#if template.translationGuide.showTranslationFilters}
-				<div class="flex flex-wrap items-center gap-1.5">
+				<div role="group" aria-label="Filter by translation need" class="flex flex-wrap items-center gap-1.5">
 					{#each [
 						{ id: 'all', label: 'All' },
 						{ id: 'required', label: 'Needs Translation' },
@@ -310,6 +312,7 @@
 					] as opt}
 						<button
 							type="button"
+							aria-pressed={filterTranslation === opt.id}
 							onclick={() => (filterTranslation = opt.id as 'all' | TranslationStatus)}
 							class="spring-press rounded-full border px-3 py-1.5 text-xs font-semibold {filterTranslation ===
 							opt.id
@@ -322,6 +325,10 @@
 				</div>
 			{/if}
 		</div>
+
+		<p role="status" class="sr-only">
+			Showing {filteredGroups.reduce((n, g) => n + g.items.length, 0)} of {journey.checklist.length} tasks
+		</p>
 
 		<!-- Grouped Checklist Sections -->
 		{#if filteredGroups.length === 0}
@@ -391,7 +398,7 @@
 												type="button"
 												aria-expanded={expandedId === item.id}
 												onclick={() => (expandedId = expandedId === item.id ? null : item.id)}
-												class="flex min-w-0 flex-1 items-start gap-2 text-left sm:items-center"
+												class="flex min-h-6 min-w-0 flex-1 items-start gap-2 text-left sm:items-center"
 											>
 												{#if expandedId === item.id}
 													<ChevronDown
