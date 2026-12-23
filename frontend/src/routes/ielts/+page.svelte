@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { formatDifficulty } from '$lib/ielts/difficulty';
-	import BandPredictionPanel from '$lib/components/BandPredictionPanel.svelte';
-	import { computePrediction } from '$lib/ielts/prediction';
-	import { workspace } from '$lib/state/workspace.svelte';
+	import { formatDifficulty } from '#lib/ielts/difficulty.ts';
+	import BandPredictionPanel from '#lib/components/BandPredictionPanel.svelte';
+	import { computePrediction } from '#lib/ielts/prediction.ts';
+	import { workspace } from '#lib/state/workspace.svelte.ts';
 	import {
 		IELTS_2026_2027_UPDATES,
 		IELTS_OFFICIAL_RESOURCES,
 		recommendTrackForTemplate
-	} from '$lib/ielts/resources-2026';
-	import type { IeltsSkill, IeltsTrack, SubmissionStage } from '$lib/ielts/types';
+	} from '#lib/ielts/resources-2026.ts';
+	import type { IeltsSkill, IeltsTrack, SubmissionStage } from '#lib/ielts/types.ts';
 	import {
 		BookOpen,
 		PenTool,
@@ -22,7 +22,7 @@
 		FileEdit,
 		Sparkles,
 		Info
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	let { data, form } = $props();
 

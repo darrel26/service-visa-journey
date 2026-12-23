@@ -2,10 +2,10 @@
 	import '../app.css';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { workspace } from '$lib/state/workspace.svelte';
-	import { onboarding, type TourId } from '$lib/state/onboarding.svelte';
-	import WelcomeFlow from '$lib/components/WelcomeFlow.svelte';
-	import ProductTour from '$lib/components/ProductTour.svelte';
+	import { workspace } from '#lib/state/workspace.svelte.ts';
+	import { onboarding, type TourId } from '#lib/state/onboarding.svelte.ts';
+	import WelcomeFlow from '#lib/components/WelcomeFlow.svelte';
+	import ProductTour from '#lib/components/ProductTour.svelte';
 	import {
 		LayoutDashboard,
 		ClipboardCheck,
@@ -25,7 +25,7 @@
 		Sparkles,
 		GraduationCap,
 		LogOut
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	let { children, data } = $props();
 	const isLoginPage = $derived(page.url.pathname.startsWith('/login'));

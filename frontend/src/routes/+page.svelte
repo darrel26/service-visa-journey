@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { workspace } from '$lib/state/workspace.svelte';
-	import { formatCurrency, formatShortDate, pluralizeDays } from '$lib/templates/format';
-	import type { OutcomeActionMeta } from '$lib/templates/types';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import HowThisWorks from '$lib/components/HowThisWorks.svelte';
-	import StatusBadge from '$lib/components/StatusBadge.svelte';
-	import NoActiveJourney from '$lib/components/NoActiveJourney.svelte';
-	import Button from '$lib/components/ui/button/Button.svelte';
-	import Card from '$lib/components/ui/card/Card.svelte';
-	import Progress from '$lib/components/ui/progress/Progress.svelte';
+	import { workspace } from '#lib/state/workspace.svelte.ts';
+	import { formatCurrency, formatShortDate, pluralizeDays } from '#lib/templates/format.ts';
+	import type { OutcomeActionMeta } from '#lib/templates/types.ts';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import HowThisWorks from '#lib/components/HowThisWorks.svelte';
+	import StatusBadge from '#lib/components/StatusBadge.svelte';
+	import NoActiveJourney from '#lib/components/NoActiveJourney.svelte';
+	import Button from '#lib/components/ui/button/Button.svelte';
+	import Card from '#lib/components/ui/card/Card.svelte';
+	import Progress from '#lib/components/ui/progress/Progress.svelte';
 	import {
 		AlertTriangle,
 		ArrowRight,
@@ -22,7 +22,7 @@
 		Trash2,
 		Undo2,
 		Wallet
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	let pendingDateAction = $state<OutcomeActionMeta | null>(null);
 	let triggerDateDraft = $state('');

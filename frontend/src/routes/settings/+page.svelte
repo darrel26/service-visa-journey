@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { workspace } from '$lib/state/workspace.svelte';
-	import { formatShortDate } from '$lib/templates/format';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import HowThisWorks from '$lib/components/HowThisWorks.svelte';
-	import NoActiveJourney from '$lib/components/NoActiveJourney.svelte';
-	import Button from '$lib/components/ui/button/Button.svelte';
-	import Card from '$lib/components/ui/card/Card.svelte';
+	import { workspace } from '#lib/state/workspace.svelte.ts';
+	import { formatShortDate } from '#lib/templates/format.ts';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import HowThisWorks from '#lib/components/HowThisWorks.svelte';
+	import NoActiveJourney from '#lib/components/NoActiveJourney.svelte';
+	import Button from '#lib/components/ui/button/Button.svelte';
+	import Card from '#lib/components/ui/card/Card.svelte';
 	import {
 		CalendarClock,
 		Download,
@@ -16,7 +16,7 @@
 		Sparkles,
 		Trash2,
 		Upload
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	const journey = $derived(workspace.activeJourney);
 	const template = $derived(workspace.activeTemplate);

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { ItemStatus, TranslationStatus, VerificationStatus } from '$lib/templates/types';
-	import Badge from '$lib/components/ui/badge/Badge.svelte';
-	import { AlertTriangle, CheckCircle2, Circle, Clock, FileText } from 'lucide-svelte';
+	import type { ItemStatus, TranslationStatus, VerificationStatus } from '#lib/templates/types.ts';
+	import Badge from '#lib/components/ui/badge/Badge.svelte';
+	import { AlertTriangle, CheckCircle2, Circle, Clock, FileText } from '@lucide/svelte';
 
 	interface Props {
 		kind: 'item' | 'translation' | 'verification';

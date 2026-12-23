@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { onDestroy } from 'svelte';
-	import { formatDifficulty } from '$lib/ielts/difficulty';
-	import { countWords } from '$lib/ielts/validation';
-	import type { IeltsQuestion, ListeningPart } from '$lib/ielts/types';
+	import { formatDifficulty } from '#lib/ielts/difficulty.ts';
+	import { countWords } from '#lib/ielts/validation.ts';
+	import type { IeltsQuestion, ListeningPart } from '#lib/ielts/types.ts';
 	import {
 		ArrowLeft,
 		Clock,
@@ -15,7 +15,7 @@
 		AlertTriangle,
 		Pause,
 		Play
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	let { data, form } = $props();
 

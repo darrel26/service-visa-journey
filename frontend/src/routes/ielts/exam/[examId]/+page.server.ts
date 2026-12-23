@@ -1,7 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import type { IeltsExamRow, IeltsSubmissionRow, IeltsTrack } from '$lib/ielts/types';
-import { countWords } from '$lib/ielts/validation';
+import type { IeltsExamRow, IeltsSubmissionRow, IeltsTrack } from '#lib/ielts/types.ts';
+import { countWords } from '#lib/ielts/validation.ts';
 
 function resolveTrack(examTrack: IeltsExamRow['track'], requested: string | null): IeltsTrack {
 	if (examTrack === 'academic' || examTrack === 'general') return examTrack;

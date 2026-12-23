@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { TEMPLATE_CATALOG } from '$lib/templates/catalog';
-	import type { JourneyTemplate } from '$lib/templates/types';
-	import { workspace } from '$lib/state/workspace.svelte';
-	import { onboarding } from '$lib/state/onboarding.svelte';
-	import Button from '$lib/components/ui/button/Button.svelte';
-	import Badge from '$lib/components/ui/badge/Badge.svelte';
-	import Card from '$lib/components/ui/card/Card.svelte';
+	import { TEMPLATE_CATALOG } from '#lib/templates/catalog.ts';
+	import type { JourneyTemplate } from '#lib/templates/types.ts';
+	import { workspace } from '#lib/state/workspace.svelte.ts';
+	import { onboarding } from '#lib/state/onboarding.svelte.ts';
+	import Button from '#lib/components/ui/button/Button.svelte';
+	import Badge from '#lib/components/ui/badge/Badge.svelte';
+	import Card from '#lib/components/ui/card/Card.svelte';
 	import {
 		ArrowLeft,
 		ArrowRight,
@@ -17,7 +17,7 @@
 		PlayCircle,
 		Sparkles,
 		Wallet
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	let step = $state<1 | 2>(1);
 	let selectedTemplate = $state<JourneyTemplate>(TEMPLATE_CATALOG[0]);

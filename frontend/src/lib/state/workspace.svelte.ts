@@ -1,12 +1,12 @@
-import { browser } from '$app/environment';
-import { DEFAULT_TEMPLATE_ID, getTemplateById } from '$lib/templates/catalog';
+import { browser } from '$app/env';
+import { DEFAULT_TEMPLATE_ID, getTemplateById } from '#lib/templates/catalog.ts';
 import {
 	computeSprintWindow,
 	daysBetweenIso,
 	formatNowTimestamp,
 	getTodayIso,
 	type SprintWindowDates
-} from '$lib/templates/format';
+} from '#lib/templates/format.ts';
 import type {
 	ChecklistItem,
 	ClockDisplayConfig,
@@ -21,7 +21,7 @@ import type {
 	ReferenceCostItem,
 	TranslationStatus,
 	VerificationStatus
-} from '$lib/templates/types';
+} from '#lib/templates/types.ts';
 
 export const STORAGE_KEY_V2 = 'journeys_workspace_v2';
 export const LEGACY_STORAGE_KEY_V1 = 'whv462_workspace_v1';

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { onboarding, type TourId } from '$lib/state/onboarding.svelte';
-	import { ChevronDown, HelpCircle, PlayCircle } from 'lucide-svelte';
+	import { onboarding, type TourId } from '#lib/state/onboarding.svelte.ts';
+	import { ChevronDown, HelpCircle, PlayCircle } from '@lucide/svelte';
 
 	export interface GuideStep {
 		title: string;

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Button from '$lib/components/ui/button/Button.svelte';
-	import Card from '$lib/components/ui/card/Card.svelte';
-	import { Compass, Plus } from 'lucide-svelte';
+	import Button from '#lib/components/ui/button/Button.svelte';
+	import Card from '#lib/components/ui/card/Card.svelte';
+	import { Compass, Plus } from '@lucide/svelte';
 </script>
 
 <Card padded={false} class="px-5 py-12 text-center sm:px-6">

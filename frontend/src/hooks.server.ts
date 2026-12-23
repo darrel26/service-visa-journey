@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
-import { json, redirect, type Handle } from '@sveltejs/kit';
-import { sequence } from '@sveltejs/kit/hooks';
-import { getPublicSupabaseConfig, sanitizeRedirectTarget } from '$lib/supabase/config';
+import { json, redirect } from '@sveltejs/kit';
+import { sequence, type Handle } from '@sveltejs/kit/hooks';
+import { getPublicSupabaseConfig, sanitizeRedirectTarget } from '#lib/supabase/config.ts';
 
 const PUBLIC_PATHS = ['/healthz', '/login', '/auth/callback', '/auth/logout'];
 

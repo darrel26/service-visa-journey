@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { sanitizeRedirectTarget } from '$lib/supabase/config';
+import { sanitizeRedirectTarget } from '#lib/supabase/config.ts';
 
 export const GET: RequestHandler = async ({ url, locals }) => {
 	const code = url.searchParams.get('code');

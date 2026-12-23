@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { workspace } from '$lib/state/workspace.svelte';
-	import { computeGateDueLabel } from '$lib/templates/format';
-	import type { ItemStatus, TranslationStatus, VerificationStatus } from '$lib/templates/types';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import HowThisWorks from '$lib/components/HowThisWorks.svelte';
-	import StatusBadge from '$lib/components/StatusBadge.svelte';
-	import NoActiveJourney from '$lib/components/NoActiveJourney.svelte';
-	import Button from '$lib/components/ui/button/Button.svelte';
-	import Card from '$lib/components/ui/card/Card.svelte';
-	import Progress from '$lib/components/ui/progress/Progress.svelte';
+	import { workspace } from '#lib/state/workspace.svelte.ts';
+	import { computeGateDueLabel } from '#lib/templates/format.ts';
+	import type { ItemStatus, TranslationStatus, VerificationStatus } from '#lib/templates/types.ts';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import HowThisWorks from '#lib/components/HowThisWorks.svelte';
+	import StatusBadge from '#lib/components/StatusBadge.svelte';
+	import NoActiveJourney from '#lib/components/NoActiveJourney.svelte';
+	import Button from '#lib/components/ui/button/Button.svelte';
+	import Card from '#lib/components/ui/card/Card.svelte';
+	import Progress from '#lib/components/ui/progress/Progress.svelte';
 	import {
 		BookOpen,
 		Check,
@@ -18,7 +18,7 @@
 		Minus,
 		Plus,
 		Trash2
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	let filterGate = $state<string>('all');
 	let filterTranslation = $state<'all' | TranslationStatus>('all');

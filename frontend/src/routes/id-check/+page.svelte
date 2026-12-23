@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { workspace } from '$lib/state/workspace.svelte';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import HowThisWorks from '$lib/components/HowThisWorks.svelte';
-	import NoActiveJourney from '$lib/components/NoActiveJourney.svelte';
-	import Button from '$lib/components/ui/button/Button.svelte';
-	import Card from '$lib/components/ui/card/Card.svelte';
+	import { workspace } from '#lib/state/workspace.svelte.ts';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import HowThisWorks from '#lib/components/HowThisWorks.svelte';
+	import NoActiveJourney from '#lib/components/NoActiveJourney.svelte';
+	import Button from '#lib/components/ui/button/Button.svelte';
+	import Card from '#lib/components/ui/card/Card.svelte';
 	import {
 		AlertTriangle,
 		CheckCircle2,
@@ -13,7 +13,7 @@
 		RotateCcw,
 		SlidersHorizontal,
 		Trash2
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	const journey = $derived(workspace.activeJourney);
 	const template = $derived(workspace.activeTemplate);

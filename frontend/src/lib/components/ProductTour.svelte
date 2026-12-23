@@ -2,9 +2,9 @@
 	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { onboarding, type TourId, type TourStep } from '$lib/state/onboarding.svelte';
-	import Button from '$lib/components/ui/button/Button.svelte';
-	import { ArrowLeft, ArrowRight, Check, Sparkles, X } from 'lucide-svelte';
+	import { onboarding, type TourId, type TourStep } from '#lib/state/onboarding.svelte.ts';
+	import Button from '#lib/components/ui/button/Button.svelte';
+	import { ArrowLeft, ArrowRight, Check, Sparkles, X } from '@lucide/svelte';
 
 	const TOURS: Record<TourId, TourStep[]> = {
 		global: [

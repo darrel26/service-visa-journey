@@ -1,6 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import type { IeltsExamRow, IeltsReviewRow, IeltsSubmissionRow } from '$lib/ielts/types';
+import type { IeltsExamRow, IeltsReviewRow, IeltsSubmissionRow } from '#lib/ielts/types.ts';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const supabase = locals.supabase;

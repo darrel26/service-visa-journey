@@ -1,7 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { sanitizeRedirectTarget } from '$lib/supabase/config';
-import { clearFailures, isLimited, recordFailure } from '$lib/server/rate-limit';
+import { sanitizeRedirectTarget } from '#lib/supabase/config.ts';
+import { clearFailures, isLimited, recordFailure } from '#lib/server/rate-limit.ts';
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_ACCOUNT = 5;

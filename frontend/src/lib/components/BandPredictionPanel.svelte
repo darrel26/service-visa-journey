@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { Prediction, PredictionSkill } from '$lib/ielts/prediction';
-	import { BookOpen, PenTool, Headphones, Mic, Info, Target } from 'lucide-svelte';
+	import type { Prediction, PredictionSkill } from '#lib/ielts/prediction.ts';
+	import { BookOpen, PenTool, Headphones, Mic, Info, Target } from '@lucide/svelte';
 
 	let {
 		prediction,

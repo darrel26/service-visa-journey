@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Compass, AlertCircle, Loader2, Eye, EyeOff } from 'lucide-svelte';
+	import { Compass, AlertCircle, Loader2, Eye, EyeOff } from '@lucide/svelte';
 
 	let { data, form } = $props();
 	let submitting = $state(false);

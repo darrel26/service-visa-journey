@@ -1,8 +1,8 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { parseTargetBand } from '$lib/ielts/validation';
-import type { IeltsExamRow, IeltsReviewRow, IeltsSubmissionRow } from '$lib/ielts/types';
-import type { AttemptRow, PendingSubmission } from '$lib/ielts/prediction';
+import { parseTargetBand } from '#lib/ielts/validation.ts';
+import type { IeltsExamRow, IeltsReviewRow, IeltsSubmissionRow } from '#lib/ielts/types.ts';
+import type { AttemptRow, PendingSubmission } from '#lib/ielts/prediction.ts';
 
 export interface SubmissionSummaryItem {
 	submission: IeltsSubmissionRow;

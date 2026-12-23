@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { SubmissionStage } from '$lib/ielts/types';
+	import type { SubmissionStage } from '#lib/ielts/types.ts';
 	import {
 		ArrowLeft,
 		CheckCircle2,
@@ -8,7 +8,7 @@
 		Sparkles,
 		XCircle,
 		FileText
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	let { data } = $props();
 

@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { TEMPLATE_CATALOG } from '$lib/templates/catalog';
-	import type { JourneyTemplate, TemplateCategory } from '$lib/templates/types';
-	import { workspace } from '$lib/state/workspace.svelte';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import HowThisWorks from '$lib/components/HowThisWorks.svelte';
-	import Button from '$lib/components/ui/button/Button.svelte';
-	import Badge from '$lib/components/ui/badge/Badge.svelte';
-	import Card from '$lib/components/ui/card/Card.svelte';
+	import { TEMPLATE_CATALOG } from '#lib/templates/catalog.ts';
+	import type { JourneyTemplate, TemplateCategory } from '#lib/templates/types.ts';
+	import { workspace } from '#lib/state/workspace.svelte.ts';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import HowThisWorks from '#lib/components/HowThisWorks.svelte';
+	import Button from '#lib/components/ui/button/Button.svelte';
+	import Badge from '#lib/components/ui/badge/Badge.svelte';
+	import Card from '#lib/components/ui/card/Card.svelte';
 	import {
 		ArrowRight,
 		CheckCircle2,
@@ -18,7 +18,7 @@
 		Plus,
 		Sparkles,
 		Wallet
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	let selectedCategory = $state<'all' | TemplateCategory>('all');
 	let configuringTemplate = $state<JourneyTemplate | null>(null);
