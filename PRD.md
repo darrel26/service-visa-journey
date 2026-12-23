@@ -3,9 +3,10 @@
 | Field | Value |
 | :--- | :--- |
 | **Product Name** | WHV 462 Prep & Ballot Assistant (Indonesia) |
-| **Document Status** | Draft v1.4 |
-| **Last Updated** | 2026-12-20 |
-| **Source Specification** | [INSTRUCTIONS.md](file:///Users/dionisiusdarrel/Documents/Portfolio/service-visa-journey/INSTRUCTIONS.md) |
+| **Document Status** | Draft v1.5 |
+| **Last Updated** | 2026-12-24 |
+| **Implementation Status** | Shipped: auth, checklist, money tracker, policy check (`/api/policy-check`), ID check, multi-journey templates, IELTS practice (see 4.1). Not built yet: `/readyz`, scheduled cron, notification channels, AI assistant. |
+| **Source Specification** | [INSTRUCTIONS.md](INSTRUCTIONS.md) |
 | **Operating Model** | Personal / private invite-only web app (creator + trusted friends; zero-to-low operating cost) |
 | **Tech Stack (MVP v1.0)** | Bun + SvelteKit (Svelte 5, `@sveltejs/adapter-node`) + Supabase Auth (`@supabase/ssr`) & PostgreSQL (RLS) + Docker/Caddy on existing Lighthouse VPS *(AI/LLM deferred to v1.1)* |
 
@@ -185,18 +186,25 @@ flowchart LR
 
 ### Infrastructure, Deployment & CI/CD (Reference: `service-postcard`)
 - **VPS & Networking**: Co-hosted on the existing Lighthouse VPS at `/opt/service-visa-journey/compose.prod.yaml`. **Zero exposed host ports**—the container attaches to the external `edge` Docker network only, and Caddy routes `whv462.<your_name>.duckdns.org` (or custom domain) over auto-HTTPS `:443`. No `/__clerk/*` proxy block is needed on Caddy. Public `TCP 22` remains closed (Tailscale SSH only).
-- **Container Hardening**: Multi-stage Bun Dockerfile (`read_only: true`, `tmpfs: /tmp:noexec,nosuid,size=64m`, `cap_drop: [ALL]`, `no-new-privileges:true`, `mem_limit: 256m`, `cpus: 0.75`, `json-file` log rotation `10m x 3`).
+- **Container Hardening**: Multi-stage Bun Dockerfile (`read_only: true`, `tmpfs: /tmp:noexec,nosuid,size=64m`, `cap_drop: [ALL]`, `no-new-privileges:true`, `mem_limit: 256m`, `cpus: 0.50` (template defaults, overridable through `FRONTEND_MEM_LIMIT` and `FRONTEND_CPUS`; see [docs/production.md](docs/production.md)), `json-file` log rotation `10m x 3`).
 - **Health Probes**:
-  - `GET /healthz`: Public liveness probe (no DB I/O).
-  - `GET /readyz`: Internal readiness probe (verifies Supabase Postgres connectivity; used by Docker `HEALTHCHECK` and post-deploy verification, not exposed via Caddy).
+  - `GET /healthz`: Public liveness probe (no DB I/O). Implemented; used by the Docker `HEALTHCHECK` and the post-deploy check.
+  - `GET /readyz` *(planned, not implemented)*: Internal readiness probe that verifies Supabase connectivity.
 - **CI/CD & Secrets**:
-  - `.github/workflows/ci.yml`: Runs `bun test`, `svelte-check`, linter, and `bun run build` on PRs and pushes to `main`/`master`.
+  - `.github/workflows/ci.yml`: Runs `bun install --frozen-lockfile`, `bun run check` (svelte-check) and `bun run build` on PRs and pushes to `master`. The unit tests (`bun test` in `frontend/`) are not wired into CI yet.
   - `.github/workflows/deploy.yml`: Builds and pushes the multi-stage Bun image to **GHCR** (`<sha>` + `latest`), fetches runtime secrets from **Infisical via GitHub OIDC** (zero app secrets stored in GitHub), connects to the VPS over **Tailscale** (`VPS_TAILSCALE_HOST`), syncs `compose.prod.yaml` + `.env` (`chmod 600`), restarts the container, verifies Docker `healthy` status, and prunes old images.
+
+### 4.1 IELTS Practice Module (shipped, outside the original 462 scope)
+- **Routes**: `/ielts` (hub, band prediction), `/ielts/exam/[examId]` (take an exam), `/ielts/submissions/[submissionId]` (review feedback).
+- **Content**: Reading (Academic and General Training), Writing (Academic and General Training) and Listening exams, 2026-2027 computer-delivered format, each tagged with a difficulty range. Answer keys are private and never sent to the browser.
+- **Owner workflow**: exams are generated, checked against style profiles and published, and submissions are reviewed, with the CLIs in `frontend/scripts/ielts/` using `SUPABASE_URL` and `SUPABASE_SECRET_KEY` from `frontend/.env.local`. Those keys never go to the web container.
+- **Prediction**: per-skill band estimates from reviewed attempts only. Speaking is not available.
+- **Specs**: [openspec/specs/](openspec/specs/) (`ielts-band-prediction`, `ielts-exam-difficulty`, `ielts-exam-style-profiles`).
 
 ### Integration Points
 - **Authentication (`@supabase/ssr`)**: Public signups disabled in Supabase Auth settings; the creator invites friends via Supabase Dashboard (email/password or magic link). `hooks.server.ts` initializes a per-request `createServerClient` (`getAll`/`setAll` cookies), verifies session claims via `supabase.auth.getClaims()` / `getUser()`, and protects all app routes.
 - **Database (`Supabase PostgreSQL`)**: Stores user profiles, ballot timeline settings, checklist metadata, savings entries, notification preferences, and shared official policy snapshots/changelogs. RLS enabled on all user tables (`(select auth.uid()) = user_id`) with zero public/anon write policies.
-- **Notification Channels**: Pluggable adapter supporting Email (e.g., Resend free tier) plus Telegram Bot API and/or WhatsApp Business/webhook integration for external deadline and policy-change alerts.
+- **Notification Channels** *(planned, not implemented)*: Pluggable adapter supporting Email (e.g., Resend free tier) plus Telegram Bot API and/or WhatsApp Business/webhook integration for external deadline and policy-change alerts.
 - **Official Web Sources**: HTTP fetcher targeting:
   - `https://immi.homeaffairs.gov.au/what-we-do/whm-program/latest-news`
   - `https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-462/first-work-holiday-462`

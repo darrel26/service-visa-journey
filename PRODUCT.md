@@ -52,6 +52,8 @@ A private, deterministic, Indonesia-specific Subclass 462 execution tracker buil
   - Automated 7-day, 3-day, and 1-day WIB deadline alerts (in-app + external channel).
   - Weekly deterministic Home Affairs change monitor across 3 allowlisted official URLs (normalized main-content hash + text diff, "Last Checked" timestamp, manual "Check Now", `Verified Official` vs. `UNVERIFIED` / `ASSUMED` badges).
   - Client-side, in-memory Identity Consistency Checker comparing Full Name, DOB, Place of Birth, Passport Number, and KTP/NIK across Passport, KTP, Ballot Registration, and Visa Application—only a boolean `verified_match` and timestamp may be saved.
+  - IELTS practice hub: timed Reading, Writing and Listening exams (Academic and General Training), owner-reviewed feedback and a per-skill band prediction. Details in [PRD.md](PRD.md) section 4.1.
+  - *Planned, not built yet:* scheduled reminders and policy monitoring through cron, and external notification channels. The Home Affairs policy check is available on demand at `/api/policy-check`.
 - **Hard Constraints & Non-Goals (MVP v1.0):**
   - **No AI/LLM in MVP v1.0:** Integrated AI assistant and AI-summarized policy diffs are deferred to v1.1.
   - **No Document Vault / File Uploads in MVP v1.0:** Metadata tracking only; zero passport/KTP/bank/SKCK files stored on server.

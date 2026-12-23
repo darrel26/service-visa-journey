@@ -7,6 +7,13 @@
       "source": "vercel-labs/skills",
       "sourceType": "github"
     },
+    "frontend-ui-engineering": {
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "computedHash": "90c4d59a0688d95873431aa6ed2c4b428578ee5923e4c8061a4afa11c80e2ee6",
+      "skillPath": "skills/frontend-ui-engineering/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
     "impeccable": {
       "commit": "ba1ff6f68a9f5ac8b0ef3275214765a0ec41a83f",
       "computedHash": "b8aa2b17eacffd2d44122e1fe104c456d1998e3a8272a8ad33329980e9b2113a",
@@ -14,11 +21,32 @@
       "source": "pbakaus/impeccable",
       "sourceType": "github"
     },
+    "optimize-audio": {
+      "commit": "e1193de643289528359b5a59369f51e9ec9e2db5",
+      "computedHash": "afb650535ddd1c12b31ea1f933b7c6b03cdaf3ef0adf3416ad8f7e49860ff188",
+      "skillPath": "skills/optimize-audio/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "perfect-docs": {
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "computedHash": "6221bc87297bacbee693f46d6bb081b5e385ede64017c66a6b40dddddf4ffddf",
+      "skillPath": "skills/in-progress/perfect-docs/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
     "prd": {
       "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b",
       "computedHash": "424b3e518d548708e4a2d3124ab9b7b57c0f0d9261bef6e7c91ad4dd7c9e0840",
       "skillPath": "skills/prd/SKILL.md",
       "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "principal-engineering": {
+      "commit": "e805cfe00040fea4d0443ba3093c6707ee101e2e",
+      "computedHash": "a421a6618430d5685a16a9ba9c9fe8cfb5b69266818b95e4333580f257d50b89",
+      "skillPath": "plugins/principal-engineer/skills/principal-engineering/SKILL.md",
+      "source": "riekelt/principal-engineer",
       "sourceType": "github"
     },
     "supabase": {
@@ -33,6 +61,13 @@
       "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505",
       "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
       "source": "supabase/agent-skills",
+      "sourceType": "github"
+    },
+    "webapp-testing": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "48cd9a742a59250edec6db89cf081ef5465f365e2133f6d6c5e29c380b754b7d",
+      "skillPath": "skills/webapp-testing/SKILL.md",
+      "source": "anthropics/skills",
       "sourceType": "github"
     }
   },
