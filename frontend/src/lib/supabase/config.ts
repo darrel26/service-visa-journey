@@ -1,12 +1,12 @@
-import { env } from '$env/dynamic/public';
+import { PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from '$app/env/public';
 
 export function getPublicSupabaseConfig(): {
 	url: string;
 	publishableKey: string;
 	configured: boolean;
 } {
-	const url = (env.PUBLIC_SUPABASE_URL ?? '').trim();
-	const publishableKey = (env.PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '').trim();
+	const url = (PUBLIC_SUPABASE_URL ?? '').trim();
+	const publishableKey = (PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '').trim();
 	return {
 		url,
 		publishableKey,
