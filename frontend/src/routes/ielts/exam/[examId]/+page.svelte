@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import { onDestroy } from 'svelte';
+	import { formatDifficulty } from '$lib/ielts/difficulty';
 	import { countWords } from '$lib/ielts/validation';
 	import type { IeltsQuestion, ListeningPart } from '$lib/ielts/types';
 	import {
@@ -142,6 +143,14 @@
 					>
 						{exam.skill} · {data.track}
 					</span>
+					{#if formatDifficulty(exam.difficulty_min, exam.difficulty_max)}
+						<span
+							class="rounded-full border border-border px-2.5 py-0.5 font-mono text-[11px] font-semibold text-foreground"
+							title="Target band range for this exam"
+						>
+							{formatDifficulty(exam.difficulty_min, exam.difficulty_max)}
+						</span>
+					{/if}
 				</div>
 			</div>
 

@@ -89,6 +89,8 @@ export interface IeltsExamRow {
 	exam_year_tag: string;
 	duration_minutes: number;
 	question_count: number;
+	difficulty_min: number;
+	difficulty_max: number;
 	payload: IeltsExamPayload;
 	is_published: boolean;
 	created_at: string;
@@ -147,6 +149,11 @@ export interface IeltsReviewRow {
 	created_at: string;
 }
 
+export interface ExamDifficulty {
+	min: number;
+	max: number;
+}
+
 export interface PublishExamBundle {
 	slug: string;
 	topic_fingerprint: string;
@@ -157,6 +164,7 @@ export interface PublishExamBundle {
 	exam_year_tag?: string;
 	duration_minutes: number;
 	question_count?: number;
+	difficulty: ExamDifficulty;
 	is_published?: boolean;
 	payload: IeltsExamPayload;
 	answer_key: IeltsExamKeyPayload;

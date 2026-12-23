@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { formatDifficulty } from '$lib/ielts/difficulty';
+	import BandPredictionPanel from '$lib/components/BandPredictionPanel.svelte';
+	import { computePrediction } from '$lib/ielts/prediction';
 	import { workspace } from '$lib/state/workspace.svelte';
 	import {
 		IELTS_2026_2027_UPDATES,
@@ -21,13 +24,22 @@
 		Info
 	} from 'lucide-svelte';
 
-	let { data } = $props();
+	let { data, form } = $props();
 
 	const recommendedTrack = $derived(
 		recommendTrackForTemplate(workspace.activeJourney?.templateId)
 	);
 	let trackOverride = $state<IeltsTrack | null>(null);
 	const selectedTrack = $derived<IeltsTrack>(trackOverride ?? recommendedTrack);
+
+	const prediction = $derived(
+		computePrediction({
+			attempts: data.attempts,
+			pending: data.pending,
+			track: selectedTrack,
+			target: data.target
+		})
+	);
 
 	let activeSkillFilter = $state<IeltsSkill | 'all'>('all');
 
@@ -168,6 +180,12 @@
 			<p class="mt-1 text-xs">{data.loadError}</p>
 		</div>
 	{/if}
+
+	<BandPredictionPanel
+		{prediction}
+		trackLabel={selectedTrack === 'academic' ? 'Academic' : 'General Training'}
+		targetError={form?.targetError ?? null}
+	/>
 
 	<!-- 4 Skill Cards -->
 	<section aria-labelledby="skills-heading">
@@ -370,6 +388,14 @@
 								>
 									{exam.track === 'shared' ? 'Academic & GT' : exam.track}
 								</span>
+								{#if formatDifficulty(exam.difficulty_min, exam.difficulty_max)}
+									<span
+										class="rounded-full border border-border px-2.5 py-0.5 font-mono text-[11px] font-semibold text-foreground"
+										title="Target band range for this exam"
+									>
+										{formatDifficulty(exam.difficulty_min, exam.difficulty_max)}
+									</span>
+								{/if}
 								<span class="font-mono text-[11px] text-muted-foreground">
 									{exam.exam_year_tag}
 								</span>

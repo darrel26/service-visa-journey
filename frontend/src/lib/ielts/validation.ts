@@ -30,6 +30,35 @@ export function isValidBandScore(value: unknown): value is number {
 	return Math.round(value * 2) === value * 2;
 }
 
+export const MIN_DIFFICULTY_BAND = 4.0;
+export const MAX_DIFFICULTY_BAND = 9.0;
+
+/** Returns an error message, or null when `value` is a valid { min, max } band range in 0.5 steps. */
+export function validateDifficulty(value: unknown): string | null {
+	if (!value || typeof value !== 'object') {
+		return 'difficulty must be an object like { "min": 5.5, "max": 6.5 }';
+	}
+	const { min, max } = value as Record<string, unknown>;
+	for (const [name, v] of [['min', min], ['max', max]] as const) {
+		if (typeof v !== 'number' || !Number.isFinite(v)) return `difficulty.${name} must be a number`;
+		if (v < MIN_DIFFICULTY_BAND || v > MAX_DIFFICULTY_BAND) {
+			return `difficulty.${name} must be between ${MIN_DIFFICULTY_BAND} and ${MAX_DIFFICULTY_BAND}`;
+		}
+		if (Math.round(v * 2) !== v * 2) return `difficulty.${name} must be in 0.5 steps`;
+	}
+	if ((min as number) > (max as number)) return 'difficulty.min must not be greater than difficulty.max';
+	return null;
+}
+
+/** Parses a user-entered target band. Returns the band, or an error message. */
+export function parseTargetBand(raw: unknown): { band: number } | { error: string } {
+	const n = typeof raw === 'number' ? raw : Number(String(raw ?? '').trim());
+	if (!Number.isFinite(n) || String(raw ?? '').trim() === '') return { error: 'Enter a band between 4.0 and 9.0.' };
+	if (n < MIN_DIFFICULTY_BAND || n > MAX_DIFFICULTY_BAND) return { error: 'Target must be between 4.0 and 9.0.' };
+	if (Math.round(n * 2) !== n * 2) return { error: 'Target must be in 0.5 steps, for example 6.5.' };
+	return { band: n };
+}
+
 export function countWords(text: string): number {
 	const trimmed = text.trim();
 	if (!trimmed) return 0;
@@ -79,6 +108,14 @@ export function validatePublishExamBundle(input: unknown): {
 		raw.duration_minutes > 180
 	) {
 		errors.push('duration_minutes must be an integer between 1 and 180');
+	}
+
+	const difficultyError = validateDifficulty(raw.difficulty);
+	if (difficultyError) errors.push(difficultyError);
+	const rubric = raw.rubric_notes as Record<string, unknown> | undefined;
+	const rationale = rubric?.difficulty_rationale;
+	if (typeof rationale !== 'string' || rationale.trim().length < 10) {
+		errors.push('rubric_notes.difficulty_rationale must explain the difficulty range (at least 10 characters)');
 	}
 
 	const payload = raw.payload as Record<string, unknown> | undefined;

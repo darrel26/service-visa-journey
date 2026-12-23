@@ -50,6 +50,7 @@ if (dryRun) {
 				topic_fingerprint: bundle.topic_fingerprint,
 				skill: bundle.skill,
 				track: bundle.track,
+				difficulty: bundle.difficulty,
 				question_count: questionCount
 			},
 			null,
@@ -89,6 +90,8 @@ const { data: insertedExam, error: examErr } = await supabase
 		exam_year_tag: bundle.exam_year_tag ?? '2026-2027',
 		duration_minutes: bundle.duration_minutes,
 		question_count: questionCount,
+		difficulty_min: bundle.difficulty.min,
+		difficulty_max: bundle.difficulty.max,
 		payload: bundle.payload,
 		is_published: bundle.is_published ?? true
 	})
