@@ -119,7 +119,7 @@
 	</ul>
 
 	<div class="mt-4 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-end sm:justify-between">
-		<form method="POST" action="?/setTarget" use:enhance class="flex flex-wrap items-end gap-2">
+		<form method="POST" action="?/setTarget" {@attach enhance()} class="flex flex-wrap items-end gap-2">
 			<label class="text-xs font-semibold text-foreground" for="target-band">
 				<span class="inline-flex items-center gap-1"><Target size={12} /> Target overall band</span>
 			</label>

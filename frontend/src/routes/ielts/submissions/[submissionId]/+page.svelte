@@ -71,7 +71,7 @@
 		<p class="mb-3 text-xs font-semibold text-muted-foreground">Review Pipeline Stage</p>
 		<div class="grid grid-cols-4 gap-2">
 			{#each stages as st, idx}
-				{@const reached = idx <= currentStageIndex}
+				{const reached = $derived(idx <= currentStageIndex)}
 				<div
 					class="rounded-xl border px-3 py-2 text-center text-xs font-semibold capitalize {reached
 						? st === 'reviewed'

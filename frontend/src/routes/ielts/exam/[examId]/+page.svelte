@@ -371,7 +371,7 @@
 			{/each}
 		</div>
 
-		{@const currentPassage = exam.payload.passages[activeReadingTab] ?? exam.payload.passages[0]}
+		{const currentPassage = $derived(exam.payload.passages[activeReadingTab] ?? exam.payload.passages[0])}
 		{#if currentPassage}
 			<div class="grid gap-6 lg:grid-cols-2">
 				<!-- Passage Pane -->
@@ -417,9 +417,9 @@
 
 		<div class="space-y-6">
 			{#each exam.payload.tasks as task (task.id)}
-				{@const text = answers[task.id] ?? ''}
-				{@const wc = countWords(text)}
-				{@const meetsMin = wc >= task.minWords}
+				{const text = $derived(answers[task.id] ?? '')}
+				{const wc = $derived(countWords(text))}
+				{const meetsMin = $derived(wc >= task.minWords)}
 				<section class="rounded-2xl border border-border bg-card p-5 sm:p-6">
 					<div class="flex flex-wrap items-start justify-between gap-3">
 						<div>
@@ -500,7 +500,7 @@
 			{/each}
 		</div>
 
-		{@const currentPart = exam.payload.parts[activeListeningTab] ?? exam.payload.parts[0]}
+		{const currentPart = $derived(exam.payload.parts[activeListeningTab] ?? exam.payload.parts[0])}
 		{#if currentPart}
 			<div class="space-y-4">
 				<div class="rounded-2xl border border-border bg-card p-5">
