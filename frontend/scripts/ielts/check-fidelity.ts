@@ -1,7 +1,14 @@
 #!/usr/bin/env bun
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { checkFidelity, PROFILE_MAX_AGE_DAYS, profileAgeDays, type StyleProfile } from '../../src/lib/ielts/fidelity';
+import {
+	checkCrossExamSimilarity,
+	checkFidelity,
+	checkHighBandTraits,
+	PROFILE_MAX_AGE_DAYS,
+	profileAgeDays,
+	type StyleProfile
+} from '../../src/lib/ielts/fidelity';
 
 const args = process.argv.slice(2);
 if (args.length < 2 || args.includes('--help') || args.includes('-h')) {
@@ -31,6 +38,20 @@ try {
 }
 
 const result = checkFidelity(bundle, profile, sourceTexts);
+const traitErrors = checkHighBandTraits(bundle);
+result.errors.push(...traitErrors);
+
+const corpusIdx = args.indexOf('--corpus');
+if (corpusIdx >= 0 && args[corpusIdx + 1]) {
+	const corpus = JSON.parse(await readFile(args[corpusIdx + 1], 'utf8'));
+	if (Array.isArray(corpus)) {
+		const sim = checkCrossExamSimilarity(bundle, corpus);
+		result.errors.push(...sim.errors);
+		result.warnings.push(...sim.warnings);
+	}
+}
+
+result.ok = result.errors.length === 0;
 const age = profileAgeDays(profile);
 if (age > PROFILE_MAX_AGE_DAYS) result.warnings.push(`profile is ${age} days old (refresh after ${PROFILE_MAX_AGE_DAYS})`);
 if (sourceTexts.length === 0) result.warnings.push(`no cached sources in ${cacheDir}; overlap check compared nothing`);

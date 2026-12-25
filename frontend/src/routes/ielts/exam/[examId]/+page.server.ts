@@ -23,6 +23,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	}
 
 	return {
+		userId: locals.user.id,
 		exam: session.exam!,
 		track: session.track!,
 		draftSubmission: session.draftSubmission ?? null

@@ -60,12 +60,44 @@ const supabase = createSupabaseAdmin();
 
 const { data: sub, error: subErr } = await supabase
 	.from('ielts_submissions')
-	.select('id, user_id, stage')
+	.select('id, user_id, exam_id, stage, skill, track')
 	.eq('id', review.submission_id)
 	.maybeSingle();
 
 if (subErr || !sub) {
 	console.error('Submission not found:', subErr?.message ?? review.submission_id);
+	process.exit(1);
+}
+
+const { data: keyRow } = await supabase
+	.from('ielts_exam_keys')
+	.select('answer_key, rubric_notes')
+	.eq('exam_id', sub.exam_id)
+	.maybeSingle();
+
+const privateKeyPhrases: string[] = [];
+const collectStrings = (obj: unknown) => {
+	if (typeof obj === 'string' && obj.trim().length >= 16) {
+		privateKeyPhrases.push(obj.trim());
+	} else if (Array.isArray(obj)) {
+		for (const item of obj) collectStrings(item);
+	} else if (obj && typeof obj === 'object') {
+		for (const val of Object.values(obj as Record<string, unknown>)) collectStrings(val);
+	}
+};
+if (keyRow?.rubric_notes) collectStrings(keyRow.rubric_notes);
+if (keyRow?.answer_key?.modelResponses) collectStrings(keyRow.answer_key.modelResponses);
+
+const contextValidation = validatePublishReviewInput(parsed, {
+	skill: sub.skill,
+	track: sub.track,
+	privateKeyPhrases
+});
+if (!contextValidation.ok) {
+	console.error('Review cross-check failed:');
+	for (const e of contextValidation.errors) {
+		console.error(`  - ${e}`);
+	}
 	process.exit(1);
 }
 
@@ -89,6 +121,7 @@ const { data: savedReview, error: revErr } = await supabase
 			item_feedback: review.item_feedback ?? [],
 			strengths: review.strengths,
 			improvements: review.improvements,
+			suggestions: review.suggestions ?? [],
 			summary: review.summary.trim(),
 			reviewer_meta: {
 				...(review.reviewer_meta ?? {}),

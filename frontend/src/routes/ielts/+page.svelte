@@ -117,18 +117,12 @@
 	<!-- Header + Track Switcher -->
 	<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 		<div>
-			<span
-				class="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground"
-			>
-				<Sparkles size={12} strokeWidth={2.2} />
-				2026–2027 Computer-Delivered Standard
-			</span>
-			<h1 class="mt-2.5 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+			<h1 class="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
 				IELTS Practice Hub
 			</h1>
 			<p class="mt-1 max-w-2xl text-sm text-muted-foreground">
-				Take timed Reading, Writing, and Listening exams tailored for your track. Submitted attempts
-				are queued in Supabase for agent-assisted band scoring and improvement feedback.
+				Take timed 2026–2027 computer-delivered Reading, Writing, and Listening exams tailored for
+				your track. Submitted attempts are queued in Supabase for band scoring and structured feedback.
 			</p>
 		</div>
 

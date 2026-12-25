@@ -46,13 +46,13 @@
 		</div>
 		{#if prediction.overall}
 			<div class="text-right">
-				<p class="font-mono text-3xl font-extrabold tracking-tight text-foreground">
+				<p class="tabular font-mono text-3xl font-extrabold tracking-tight text-foreground">
 					{fmt(prediction.overall.band)}
 				</p>
-				<p class="text-[11px] text-muted-foreground">
+				<p class="text-xs text-muted-foreground">
 					Range {fmt(prediction.overall.low)}-{fmt(prediction.overall.high)}
 					{#if prediction.overall.provisional}
-						<span class="ml-1 rounded-full border border-warn-border bg-warn-tint px-2 py-0.5 font-semibold text-warn-ink">
+						<span class="ml-1 rounded-full bg-warn-tint px-2 py-0.5 font-semibold text-warn-ink">
 							Provisional
 						</span>
 					{/if}
@@ -62,7 +62,7 @@
 	</div>
 
 	{#if placementText}
-		<p class="mt-3 rounded-xl border border-border bg-secondary/50 px-3 py-2 text-xs text-foreground">
+		<p class="mt-3 rounded-xl bg-secondary/50 px-3 py-2 text-xs text-foreground">
 			{placementText}
 		</p>
 	{:else if prediction.overall?.provisional}
@@ -73,25 +73,25 @@
 
 	<ul class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
 		{#each cards as { skill, est, meta } (skill)}
-			<li class="rounded-xl border border-border bg-background p-3.5">
+			<li class="rounded-xl bg-secondary/40 p-3.5">
 				<div class="flex items-center justify-between gap-2">
 					<span class="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
 						<meta.icon size={14} />
 						{meta.label}
 					</span>
 					<span
-						class="rounded-full border px-2 py-0.5 text-[10px] font-semibold {est.state === 'established'
-							? 'border-ok-border bg-ok-tint text-ok-ink'
+						class="rounded-full px-2 py-0.5 text-xs font-semibold {est.state === 'established'
+							? 'bg-ok-tint text-ok-ink'
 							: est.state === 'provisional'
-								? 'border-warn-border bg-warn-tint text-warn-ink'
-								: 'border-border bg-secondary text-muted-foreground'}"
+								? 'bg-warn-tint text-warn-ink'
+								: 'bg-secondary text-muted-foreground'}"
 					>
 						{stateLabel[est.state]}
 					</span>
 				</div>
 				{#if est.estimate !== null && est.low !== null && est.high !== null}
-					<p class="mt-2 font-mono text-2xl font-extrabold text-foreground">{fmt(est.estimate)}</p>
-					<p class="text-[11px] text-muted-foreground">
+					<p class="tabular mt-2 font-mono text-2xl font-extrabold text-foreground">{fmt(est.estimate)}</p>
+					<p class="text-xs text-muted-foreground">
 						Range {fmt(est.low)}-{fmt(est.high)} from {est.attempts}
 						{est.attempts === 1 ? 'attempt' : 'attempts'}
 					</p>
@@ -101,15 +101,15 @@
 					</p>
 				{/if}
 				{#if est.pendingReview && est.estimate !== null}
-					<p class="mt-1 text-[11px] text-muted-foreground">A newer attempt is pending review.</p>
+					<p class="mt-1 text-xs text-muted-foreground">A newer attempt is pending review.</p>
 				{/if}
 				{#if est.caveat}
-					<p class="mt-1.5 text-[11px] leading-snug text-warn-ink">{est.caveat}</p>
+					<p class="mt-1.5 text-xs leading-snug text-warn-ink">{est.caveat}</p>
 				{/if}
 			</li>
 		{/each}
 
-		<li class="rounded-xl border border-dashed border-border bg-background p-3.5">
+		<li class="rounded-xl bg-secondary/30 p-3.5">
 			<span class="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
 				<Mic size={14} />
 				Speaking

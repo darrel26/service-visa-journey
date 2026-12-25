@@ -218,7 +218,13 @@ export function createSupabaseIeltsStore(supabase: SupabaseClient): IeltsStore {
 				.eq('submission_id', submissionId)
 				.eq('user_id', userId)
 				.maybeSingle();
-			return (data ?? null) as IeltsReviewRow | null;
+			if (!data) return null;
+			const row = data as IeltsReviewRow;
+			return {
+				...row,
+				overall_band: Number(row.overall_band),
+				suggestions: Array.isArray(row.suggestions) ? row.suggestions : []
+			};
 		},
 
 		async updateDraftSubmission(params) {

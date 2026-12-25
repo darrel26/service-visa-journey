@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { formatDifficulty, parseTargetBand, validateDifficulty, validatePublishExamBundle } from './validation';
+import {
+	containsRawHtml,
+	formatDifficulty,
+	parseTargetBand,
+	validateDifficulty,
+	validatePublishExamBundle,
+	validatePublishReviewInput
+} from './validation';
 
 const baseBundle = () => ({
 	slug: 'a-valid-slug',
@@ -78,5 +85,47 @@ describe('formatDifficulty', () => {
 		expect(formatDifficulty(5.5, 6.5)).toBe('Band 5.5-6.5');
 		expect(formatDifficulty(6, 6)).toBe('Band 6.0');
 		expect(formatDifficulty(undefined, null)).toBeNull();
+	});
+});
+
+describe('validatePublishReviewInput hardening', () => {
+	const baseReview = () => ({
+		submission_id: '11111111-1111-1111-1111-111111111111',
+		overall_band: 6.5,
+		raw_score: 26,
+		max_score: 40,
+		strengths: ['Clear paraphrase recognition in Part 1'],
+		improvements: ['Practice distinguishing False vs Not Given'],
+		summary: 'Solid listening performance with minor distractor slips in Part 3.'
+	});
+
+	test('cross-checks Listening vs Academic Reading raw-to-band scale', () => {
+		expect(validatePublishReviewInput(baseReview(), { skill: 'listening', track: 'academic' }).ok).toBe(true);
+		const readingMismatch = validatePublishReviewInput(baseReview(), { skill: 'reading', track: 'academic' });
+		expect(readingMismatch.ok).toBe(false);
+		expect(readingMismatch.errors.some((e) => e.includes('band 6'))).toBe(true);
+	});
+
+	test('rejects raw HTML tags in review text fields', () => {
+		expect(containsRawHtml('<script>alert(1)</script>')).toBe(true);
+		expect(containsRawHtml('Band 6.5 > 6.0')).toBe(false);
+		const bad = validatePublishReviewInput({
+			...baseReview(),
+			summary: 'Good work <script>alert(1)</script> overall.'
+		});
+		expect(bad.ok).toBe(false);
+		expect(bad.errors.some((e) => e.includes('HTML'))).toBe(true);
+	});
+
+	test('rejects private rubric phrase leaks in summary', () => {
+		const bad = validatePublishReviewInput(
+			{
+				...baseReview(),
+				summary: 'Remember that internal rubric secret phrase applies here.'
+			},
+			{ privateKeyPhrases: ['internal rubric secret phrase'] }
+		);
+		expect(bad.ok).toBe(false);
+		expect(bad.errors.some((e) => e.includes('leak'))).toBe(true);
 	});
 });

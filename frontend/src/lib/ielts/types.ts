@@ -11,6 +11,24 @@ export type QuestionKind =
 	| 'matching'
 	| 'completion';
 
+export type QuestionGroupKind =
+	| 'matching_headings'
+	| 'summary_completion'
+	| 'table_completion'
+	| 'flowchart_completion'
+	| 'diagram_labelling'
+	| 'multiple_choice';
+
+export interface QuestionGroup {
+	id: string;
+	kind: QuestionGroupKind;
+	instruction: string;
+	sharedOptions?: string[];
+	template?: string;
+	maxSelections?: number;
+	questionIds: string[];
+}
+
 export interface IeltsQuestion {
 	id: string;
 	number: number;
@@ -19,6 +37,7 @@ export interface IeltsQuestion {
 	instruction?: string;
 	options?: string[];
 	wordLimit?: string;
+	maxSelections?: number;
 }
 
 export interface ReadingPassage {
@@ -28,12 +47,30 @@ export interface ReadingPassage {
 	subtitle?: string;
 	paragraphs: string[];
 	questions: IeltsQuestion[];
+	questionGroups?: QuestionGroup[];
 }
 
 export interface ReadingExamPayload {
 	kind: 'reading';
 	instructions: string;
 	passages: ReadingPassage[];
+}
+
+export interface WritingVisualSeries {
+	label: string;
+	values: number[];
+}
+
+export interface WritingVisualSpec {
+	kind: 'bar_chart' | 'line_chart' | 'pie_chart' | 'table' | 'process' | 'map';
+	title: string;
+	unit?: string;
+	categories?: string[];
+	series?: WritingVisualSeries[];
+	headers?: string[];
+	rows?: string[][];
+	steps?: string[];
+	landmarks?: Array<{ label: string; x: number; y: number; period?: string }>;
 }
 
 export interface WritingTaskPrompt {
@@ -43,6 +80,7 @@ export interface WritingTaskPrompt {
 	minWords: number;
 	weightNote: string;
 	prompt: string;
+	visual?: WritingVisualSpec;
 	visualDataSummary?: string;
 	bulletPoints?: string[];
 	antiTemplateReminder?: string;
@@ -56,6 +94,7 @@ export interface WritingExamPayload {
 
 export interface ListeningScriptSegment {
 	speaker: string;
+	accent?: 'en-GB' | 'en-AU' | 'en-NZ' | 'en-US';
 	text: string;
 }
 
@@ -67,6 +106,7 @@ export interface ListeningPart {
 	audioUrl?: string;
 	scriptSegments: ListeningScriptSegment[];
 	questions: IeltsQuestion[];
+	questionGroups?: QuestionGroup[];
 }
 
 export interface ListeningExamPayload {
@@ -96,8 +136,14 @@ export interface IeltsExamRow {
 	created_at: string;
 }
 
+export interface AnswerEvidence {
+	ref: string;
+	quote: string;
+}
+
 export interface IeltsExamKeyPayload {
 	answers: Record<string, string | string[]>;
+	evidence?: Record<string, AnswerEvidence>;
 	explanations?: Record<string, string>;
 	modelResponses?: Record<string, string>;
 }
@@ -119,6 +165,27 @@ export interface IeltsSubmissionRow {
 	updated_at: string;
 }
 
+export type SuggestionPriority = 'high' | 'medium' | 'low';
+
+export type ErrorCause =
+	| 'paraphrase'
+	| 'false_vs_ng'
+	| 'spelling'
+	| 'word_limit'
+	| 'distractor'
+	| 'blank'
+	| 'other';
+
+export interface ReviewSuggestion {
+	target: string;
+	priority: SuggestionPriority;
+	original: string;
+	rewrite: string;
+	reason: string;
+	practiceTask: string;
+	taskId?: 'task1' | 'task2';
+}
+
 export interface ReviewCriterionScore {
 	band: number;
 	comment: string;
@@ -127,6 +194,8 @@ export interface ReviewCriterionScore {
 export interface ReviewItemFeedback {
 	questionId: string;
 	questionNumber?: number;
+	questionKind?: QuestionKind;
+	errorCause?: ErrorCause;
 	userAnswer: string;
 	expectedAnswer?: string;
 	isCorrect?: boolean;
@@ -144,6 +213,7 @@ export interface IeltsReviewRow {
 	item_feedback: ReviewItemFeedback[];
 	strengths: string[];
 	improvements: string[];
+	suggestions?: ReviewSuggestion[];
 	summary: string;
 	reviewer_meta: Record<string, unknown>;
 	created_at: string;
@@ -180,6 +250,7 @@ export interface PublishReviewInput {
 	item_feedback?: ReviewItemFeedback[];
 	strengths: string[];
 	improvements: string[];
+	suggestions?: ReviewSuggestion[];
 	summary: string;
 	reviewer_meta?: Record<string, unknown>;
 }

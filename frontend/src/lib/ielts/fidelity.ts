@@ -172,3 +172,74 @@ export function checkFidelity(
 
 	return { ok: errors.length === 0, errors, warnings, overlap };
 }
+
+export const HIGH_BAND_TRAITS = new Set([
+	'cross_paragraph_inference',
+	'heavy_paraphrase',
+	'close_distractor',
+	'writer_attitude',
+	'negation_trap'
+]);
+
+/**
+ * Enforces Band 7.0-9.0 cognitive-trait authoring criteria in rubric_notes.
+ */
+export function checkHighBandTraits(bundle: {
+	skill: string;
+	difficulty?: { min: number; max: number };
+	rubric_notes?: Record<string, unknown>;
+}): string[] {
+	if (!bundle.difficulty || bundle.difficulty.min < 7.0) return [];
+	const traits = bundle.rubric_notes?.difficulty_traits;
+	const errors: string[] = [];
+	if (!traits || typeof traits !== 'object') {
+		errors.push('Band 7.0-9.0 exams must declare rubric_notes.difficulty_traits');
+		return errors;
+	}
+	const entries = Object.entries(traits as Record<string, unknown>).filter(([, v]) =>
+		Array.isArray(v)
+			? v.some((t) => HIGH_BAND_TRAITS.has(String(t)))
+			: HIGH_BAND_TRAITS.has(String(v))
+	);
+	const minRequired = bundle.skill === 'writing' ? 2 : 4;
+	if (entries.length < minRequired) {
+		errors.push(
+			`Band 7.0-9.0 ${bundle.skill} exam requires at least ${minRequired} items/tasks tagged with high-band cognitive traits (found ${entries.length})`
+		);
+	}
+	return errors;
+}
+
+/**
+ * Checks a draft exam against already-published exams for lexical shingle overlap
+ * and topic-keyword Jaccard similarity.
+ */
+export function checkCrossExamSimilarity(
+	draft: { slug: string; topic_fingerprint: string; payload: IeltsExamPayload },
+	published: Array<{ slug: string; topic_fingerprint: string; payload?: IeltsExamPayload }>
+): { errors: string[]; warnings: string[] } {
+	const errors: string[] = [];
+	const warnings: string[] = [];
+	const draftTokens = new Set(normalizeWords(draft.topic_fingerprint));
+
+	for (const ex of published) {
+		if (ex.slug === draft.slug) continue;
+		const otherTokens = new Set(normalizeWords(ex.topic_fingerprint));
+		const intersection = [...draftTokens].filter((t) => otherTokens.has(t)).length;
+		const union = new Set([...draftTokens, ...otherTokens]).size;
+		const jaccard = union > 0 ? intersection / union : 0;
+		if (jaccard >= 0.65) {
+			errors.push(`topic_fingerprint too similar (${Math.round(jaccard * 100)}%) to published exam "${ex.slug}"`);
+		}
+		if (ex.payload) {
+			const overlap = checkOverlap(draft.payload, contentTexts(ex.payload));
+			if (overlap.sharedShingles > MAX_SHARED_SHINGLES) {
+				errors.push(
+					`shares ${overlap.sharedShingles} ${SHINGLE_SIZE}-word shingles with published exam "${ex.slug}"`
+				);
+			}
+		}
+	}
+
+	return { errors, warnings };
+}

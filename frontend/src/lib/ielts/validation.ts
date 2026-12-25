@@ -1,15 +1,33 @@
+import { rawToBand } from './scoring';
 import type {
 	IeltsExamPayload,
 	IeltsExamTrack,
 	IeltsSkill,
+	IeltsTrack,
 	PublishExamBundle,
 	PublishReviewInput,
 	SubmissionStage
 } from './types';
 
+const RAW_HTML_PATTERN = /<\s*\/?\s*[a-z][a-z0-9-]*\b[^>]*>|<\s*script\b/i;
+
+export function containsRawHtml(value: string): boolean {
+	return RAW_HTML_PATTERN.test(value);
+}
+
 const VALID_SKILLS = new Set<IeltsSkill>(['reading', 'writing', 'listening']);
 const VALID_EXAM_TRACKS = new Set<IeltsExamTrack>(['academic', 'general', 'shared']);
 const VALID_STAGES = new Set<SubmissionStage>(['draft', 'submitted', 'reviewing', 'reviewed']);
+const VALID_PRIORITIES = new Set(['high', 'medium', 'low']);
+const VALID_ERROR_CAUSES = new Set([
+	'paraphrase',
+	'false_vs_ng',
+	'spelling',
+	'word_limit',
+	'distractor',
+	'blank',
+	'other'
+]);
 
 export function isValidSkill(value: unknown): value is IeltsSkill {
 	return typeof value === 'string' && VALID_SKILLS.has(value as IeltsSkill);
@@ -156,7 +174,16 @@ export function validatePublishExamBundle(input: unknown): {
 	return { ok: true, errors: [], bundle: raw as unknown as PublishExamBundle };
 }
 
-export function validatePublishReviewInput(input: unknown): {
+export interface ReviewValidationContext {
+	skill?: IeltsSkill;
+	track?: IeltsTrack;
+	privateKeyPhrases?: string[];
+}
+
+export function validatePublishReviewInput(
+	input: unknown,
+	context?: ReviewValidationContext
+): {
 	ok: boolean;
 	errors: string[];
 	review?: PublishReviewInput;
@@ -175,12 +202,28 @@ export function validatePublishReviewInput(input: unknown): {
 	}
 	if (typeof raw.summary !== 'string' || raw.summary.trim().length < 10) {
 		errors.push('summary must be a non-empty string (at least 10 characters)');
+	} else if (containsRawHtml(raw.summary)) {
+		errors.push('summary must not contain raw HTML tags');
 	}
 	if (!Array.isArray(raw.strengths)) {
 		errors.push('strengths must be an array of strings');
+	} else {
+		for (let i = 0; i < raw.strengths.length; i++) {
+			const s = raw.strengths[i];
+			if (typeof s !== 'string' || containsRawHtml(s)) {
+				errors.push(`strengths[${i}] must be plain text without raw HTML`);
+			}
+		}
 	}
 	if (!Array.isArray(raw.improvements) || raw.improvements.length === 0) {
 		errors.push('improvements must be a non-empty array of actionable strings');
+	} else {
+		for (let i = 0; i < raw.improvements.length; i++) {
+			const imp = raw.improvements[i];
+			if (typeof imp !== 'string' || imp.trim().length === 0 || containsRawHtml(imp)) {
+				errors.push(`improvements[${i}] must be non-empty plain text without raw HTML`);
+			}
+		}
 	}
 	if (raw.criteria_scores !== undefined) {
 		if (!raw.criteria_scores || typeof raw.criteria_scores !== 'object') {
@@ -190,7 +233,81 @@ export function validatePublishReviewInput(input: unknown): {
 				const entry = v as Record<string, unknown> | null;
 				if (!entry || !isValidBandScore(entry.band) || typeof entry.comment !== 'string') {
 					errors.push(`criteria_scores.${k} must have a valid 0.5-step band and comment`);
+				} else if (containsRawHtml(entry.comment)) {
+					errors.push(`criteria_scores.${k}.comment must not contain raw HTML`);
 				}
+			}
+		}
+	}
+	if (Array.isArray(raw.item_feedback)) {
+		for (let i = 0; i < raw.item_feedback.length; i++) {
+			const item = raw.item_feedback[i] as Record<string, unknown> | null;
+			if (item && typeof item.note === 'string' && containsRawHtml(item.note)) {
+				errors.push(`item_feedback[${i}].note must not contain raw HTML`);
+			}
+			if (item?.errorCause !== undefined && !VALID_ERROR_CAUSES.has(String(item.errorCause))) {
+				errors.push(`item_feedback[${i}].errorCause is not a recognized error cause`);
+			}
+		}
+	}
+	if (raw.suggestions !== undefined) {
+		if (!Array.isArray(raw.suggestions)) {
+			errors.push('suggestions must be an array');
+		} else {
+			for (let i = 0; i < raw.suggestions.length; i++) {
+				const s = raw.suggestions[i] as Record<string, unknown> | null;
+				if (!s || typeof s !== 'object') {
+					errors.push(`suggestions[${i}] must be an object`);
+					continue;
+				}
+				if (!VALID_PRIORITIES.has(String(s.priority))) {
+					errors.push(`suggestions[${i}].priority must be high, medium, or low`);
+				}
+				for (const field of ['target', 'original', 'rewrite', 'reason', 'practiceTask'] as const) {
+					const val = s[field];
+					if (typeof val !== 'string' || val.trim().length === 0) {
+						errors.push(`suggestions[${i}].${field} must be a non-empty string`);
+					} else if (containsRawHtml(val)) {
+						errors.push(`suggestions[${i}].${field} must not contain raw HTML`);
+					}
+				}
+				if (s.taskId !== undefined && s.taskId !== 'task1' && s.taskId !== 'task2') {
+					errors.push(`suggestions[${i}].taskId must be task1 or task2`);
+				}
+			}
+		}
+	}
+
+	// Deterministic raw-to-band cross-check for objective Reading & Listening reviews
+	if (
+		context?.skill &&
+		(context.skill === 'reading' || context.skill === 'listening') &&
+		typeof raw.raw_score === 'number' &&
+		Number.isFinite(raw.raw_score) &&
+		isValidBandScore(raw.overall_band)
+	) {
+		const maxScore = typeof raw.max_score === 'number' && raw.max_score > 0 ? raw.max_score : 40;
+		const expected = rawToBand(raw.raw_score, context.skill, context.track ?? 'academic', maxScore);
+		if (raw.overall_band !== expected) {
+			errors.push(
+				`overall_band (${raw.overall_band}) does not match deterministic ${context.skill} (${context.track ?? 'academic'}) band ${expected} for raw_score ${raw.raw_score}/${maxScore}`
+			);
+		}
+	}
+
+	// Optional private-key leak check
+	if (context?.privateKeyPhrases && context.privateKeyPhrases.length > 0) {
+		const studentVisible = [
+			typeof raw.summary === 'string' ? raw.summary : '',
+			...(Array.isArray(raw.strengths) ? raw.strengths.filter((s): s is string => typeof s === 'string') : [])
+		]
+			.join('\n')
+			.toLowerCase();
+		for (const phrase of context.privateKeyPhrases) {
+			const clean = phrase.trim().toLowerCase();
+			if (clean.length >= 16 && studentVisible.includes(clean)) {
+				errors.push('summary/strengths must not leak private rubric notes or answer keys');
+				break;
 			}
 		}
 	}

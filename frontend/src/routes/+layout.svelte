@@ -29,6 +29,7 @@
 
 	let { children, data } = $props();
 	const isLoginPage = $derived(page.url.pathname.startsWith('/login'));
+	const isExamFocusMode = $derived(page.url.pathname.startsWith('/ielts/exam/'));
 	let mobileMenuOpen = $state(false);
 	let switcherOpen = $state(false);
 	let helpMenuOpen = $state(false);
@@ -196,7 +197,7 @@
 
 <svelte:window onkeydown={handleWindowKeydown} onclick={handleWindowClick} />
 
-{#if isLoginPage}
+{#if isLoginPage || isExamFocusMode}
 	{@render children()}
 {:else if onboarding.showWelcome}
 	<WelcomeFlow />
