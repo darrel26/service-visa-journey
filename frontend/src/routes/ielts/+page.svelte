@@ -42,12 +42,42 @@
 	);
 
 	let activeSkillFilter = $state<IeltsSkill | 'all'>('all');
+	let examStatusFilter = $state<'available' | 'in_review' | 'completed' | 'all'>('available');
 
-	const filteredExams = $derived(
+	function getExamStatus(examId: string) {
+		return data.examStatusById?.[examId] ?? null;
+	}
+
+	const trackAndSkillExams = $derived(
 		data.exams.filter((exam) => {
 			const trackMatches = exam.track === 'shared' || exam.track === selectedTrack;
 			const skillMatches = activeSkillFilter === 'all' || exam.skill === activeSkillFilter;
 			return trackMatches && skillMatches;
+		})
+	);
+
+	const examStatusCounts = $derived.by(() => {
+		let available = 0;
+		let in_review = 0;
+		let completed = 0;
+		for (const exam of trackAndSkillExams) {
+			const st = getExamStatus(exam.id);
+			if (!st || st.stage === 'draft') available += 1;
+			else if (st.stage === 'submitted' || st.stage === 'reviewing') in_review += 1;
+			else if (st.stage === 'reviewed') completed += 1;
+		}
+		return { available, in_review, completed, all: trackAndSkillExams.length };
+	});
+
+	const filteredExams = $derived(
+		trackAndSkillExams.filter((exam) => {
+			const st = getExamStatus(exam.id);
+			if (examStatusFilter === 'all') return true;
+			if (examStatusFilter === 'available') return !st || st.stage === 'draft';
+			if (examStatusFilter === 'in_review') {
+				return st?.stage === 'submitted' || st?.stage === 'reviewing';
+			}
+			return st?.stage === 'reviewed';
 		})
 	);
 
@@ -348,85 +378,165 @@
 
 	<!-- Available Exams -->
 	<section aria-labelledby="exams-heading">
-		<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+		<div class="mb-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
 			<div>
 				<h2 id="exams-heading" class="text-base font-bold tracking-tight text-foreground">
 					Available {selectedTrack === 'academic' ? 'Academic' : 'General Training'} Exams
 				</h2>
 				<p class="text-xs text-muted-foreground">
-					Generated uniquely via the local <code class="font-mono">ielts-exam-builder</code> skill.
+					Submitted and in-review exams are hidden from Available by default to prevent duplicate attempts.
 				</p>
+			</div>
+
+			<div
+				role="group"
+				aria-label="Filter exams by attempt status"
+				class="flex flex-wrap items-center gap-1.5"
+			>
+				{#each [
+					{ id: 'available', label: 'Available', count: examStatusCounts.available },
+					{ id: 'in_review', label: 'In review', count: examStatusCounts.in_review },
+					{ id: 'completed', label: 'Completed', count: examStatusCounts.completed },
+					{ id: 'all', label: 'All', count: examStatusCounts.all }
+				] as const as pill (pill.id)}
+					<button
+						type="button"
+						aria-pressed={examStatusFilter === pill.id}
+						onclick={() => (examStatusFilter = pill.id)}
+						class="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition sm:min-h-8 {examStatusFilter ===
+						pill.id
+							? 'border-primary bg-primary text-primary-foreground'
+							: 'border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground'}"
+					>
+						<span>{pill.label}</span>
+						<span class="font-mono tabular text-[11px] opacity-85">{pill.count}</span>
+					</button>
+				{/each}
 			</div>
 		</div>
 
 		{#if filteredExams.length === 0}
 			<div class="rounded-2xl border border-dashed border-border-strong bg-card p-6 text-center">
-				<p class="text-sm font-semibold text-foreground">No published exams match this filter yet</p>
+				<p class="text-sm font-semibold text-foreground">
+					{examStatusFilter === 'available' && examStatusCounts.all > 0
+						? 'All published exams for this filter have already been submitted or completed'
+						: 'No published exams match this filter yet'}
+				</p>
 				<p class="mx-auto mt-1 max-w-md text-xs text-muted-foreground">
-					Generate and publish a unique exam from your local workstation using the
-					<code class="font-mono">ielts-exam-builder</code> skill and
-					<code class="font-mono">bun run scripts/ielts/publish-exam.ts</code>.
+					{#if examStatusFilter === 'available' && examStatusCounts.all > 0}
+						Switch to <span class="font-semibold text-foreground">In review</span> or
+						<span class="font-semibold text-foreground">Completed</span> above to view your submissions or retake a reviewed exam.
+					{:else}
+						Generate and publish a unique exam from your local workstation using the
+						<code class="font-mono">ielts-exam-builder</code> skill and
+						<code class="font-mono">bun run scripts/ielts/publish-exam.ts</code>.
+					{/if}
 				</p>
 			</div>
 		{:else}
 			<div class="grid gap-4 md:grid-cols-2">
 				{#each filteredExams as exam (exam.id)}
+					{@const examStatus = getExamStatus(exam.id)}
 					<div
 						class="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 transition hover:border-border-strong"
 					>
 						<div>
-							<div class="flex flex-wrap items-center gap-2">
+							<h3 class="text-base font-bold tracking-tight text-foreground">
+								{exam.title}
+							</h3>
+							<div class="mt-2 flex flex-wrap items-center gap-2">
 								<span
-									class="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold capitalize text-accent-foreground"
+									class="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-semibold capitalize text-foreground"
 								>
 									{exam.skill}
 								</span>
 								<span
-									class="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-semibold capitalize text-foreground"
+									class="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-semibold capitalize text-muted-foreground"
 								>
 									{exam.track === 'shared' ? 'Academic & GT' : exam.track}
 								</span>
 								{#if formatDifficulty(exam.difficulty_min, exam.difficulty_max)}
 									<span
-										class="rounded-full border border-border px-2.5 py-0.5 font-mono text-[11px] font-semibold text-foreground"
+										class="rounded-full border border-border px-2.5 py-0.5 font-mono tabular text-[11px] font-semibold text-foreground"
 										title="Target band range for this exam"
 									>
 										{formatDifficulty(exam.difficulty_min, exam.difficulty_max)}
 									</span>
 								{/if}
-								<span class="font-mono text-[11px] text-muted-foreground">
+								{#if examStatus}
+									<span
+										class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold {stageBadgeClass(
+											examStatus.stage
+										)}"
+									>
+										{stageLabel(examStatus.stage)}
+									</span>
+								{/if}
+								<span class="font-mono tabular text-[11px] text-muted-foreground">
 									{exam.exam_year_tag}
 								</span>
 							</div>
-							<h3 class="mt-3 text-base font-bold tracking-tight text-foreground">
-								{exam.title}
-							</h3>
 							{#if exam.summary}
-								<p class="mt-1 text-xs leading-relaxed text-muted-foreground">
+								<p class="mt-2 text-xs leading-relaxed text-muted-foreground">
 									{exam.summary}
 								</p>
 							{/if}
 						</div>
 
-						<div class="mt-4 flex items-center justify-between border-t border-border pt-3.5">
+						<div class="mt-4 flex items-center justify-between gap-2 border-t border-border pt-3.5">
 							<div class="flex items-center gap-3 text-xs text-muted-foreground">
-								<span class="inline-flex items-center gap-1 font-mono">
+								<span class="inline-flex items-center gap-1 font-mono tabular">
 									<Clock size={13} />
 									{exam.duration_minutes}m
 								</span>
-								<span class="font-mono">
+								<span class="font-mono tabular">
 									{exam.skill === 'writing'
 										? '2 tasks'
 										: `${exam.question_count} Qs`}
 								</span>
 							</div>
-							<a
-								href={`/ielts/exam/${exam.id}?track=${selectedTrack}`}
-								class="spring-press inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
-							>
-								Start exam
-								<ArrowRight size={13} />
-							</a>
+
+							{#if examStatus?.stage === 'submitted' || examStatus?.stage === 'reviewing'}
+								<a
+									href={`/ielts/submissions/${examStatus.submissionId}`}
+									class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border-strong bg-background px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-secondary sm:min-h-9"
+								>
+									View submission
+									<ArrowRight size={13} />
+								</a>
+							{:else if examStatus?.stage === 'draft'}
+								<a
+									href={`/ielts/exam/${exam.id}?submission=${examStatus.submissionId}&track=${selectedTrack}`}
+									class="spring-press inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary-hover sm:min-h-9"
+								>
+									Resume draft
+									<ArrowRight size={13} />
+								</a>
+							{:else if examStatus?.stage === 'reviewed'}
+								<div class="flex items-center gap-2">
+									<a
+										href={`/ielts/submissions/${examStatus.submissionId}`}
+										class="inline-flex min-h-11 items-center rounded-xl border border-border-strong bg-background px-3 py-2 text-xs font-semibold text-foreground hover:bg-secondary sm:min-h-9"
+									>
+										View review
+									</a>
+									<a
+										href={`/ielts/exam/${exam.id}?track=${selectedTrack}`}
+										class="spring-press inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary-hover sm:min-h-9"
+									>
+										Retake exam
+										<ArrowRight size={13} />
+									</a>
+								</div>
+							{:else}
+								<a
+									href={`/ielts/exam/${exam.id}?track=${selectedTrack}`}
+									class="spring-press inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary-hover sm:min-h-9"
+								>
+									Start exam
+									<ArrowRight size={13} />
+								</a>
+							{/if}
 						</div>
 					</div>
 				{/each}

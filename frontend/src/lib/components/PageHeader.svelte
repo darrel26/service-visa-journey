@@ -20,7 +20,7 @@
 		</p>
 	</div>
 	{#if actions}
-		<div class="flex flex-wrap items-center gap-2">
+		<div class="flex flex-wrap items-center gap-2 print:hidden">
 			{@render actions()}
 		</div>
 	{/if}

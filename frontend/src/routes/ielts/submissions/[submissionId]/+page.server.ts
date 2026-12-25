@@ -22,11 +22,12 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	}
 
 	const takenExamIds = new Set(submissionsRes.data.map((s) => s.exam_id));
-	const trends = computeSkillTrends(attempts);
+	const trends = computeSkillTrends(attempts, detail.submission.track);
 	const recommendedExam = recommendNextExam({
 		exams: examsRes.data,
 		takenExamIds,
 		attempts,
+		track: detail.submission.track,
 		targetBand
 	});
 

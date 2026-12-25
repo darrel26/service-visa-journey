@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { browser } from '$app/env';
+	import { deserialize } from '$app/forms';
 	import { onMount, untrack } from 'svelte';
 	import { countWords, formatDifficulty } from '#lib/ielts/validation.ts';
 	import ExamHeader from '#lib/components/ielts/ExamHeader.svelte';
@@ -20,6 +21,9 @@
 	let answers = $state<Record<string, string>>(untrack(() => ({ ...(data.draftSubmission?.answers ?? {}) })));
 	let elapsedSeconds = $state(untrack(() => data.draftSubmission?.elapsed_seconds ?? 0));
 	let timerPaused = $state(false);
+	let allowOvertime = $state(false);
+	let timerAnnouncement = $state('');
+	let autoSubmittedAtZero = false;
 	let flagged = $state<Record<string, boolean>>({});
 	let highlightsByPassage = $state<Record<string, HighlightRange[]>>({});
 	let notes = $state('');
@@ -31,18 +35,27 @@
 	let activeQuestionId = $state('');
 
 	let saving = $state(false);
+	let submitting = $state(false);
 	let saveStatusText = $state('');
 	let confirmSubmitOpen = $state(false);
 	let submitFormEl: HTMLFormElement | undefined = $state();
 	let submitAnswersJson = $state('{}');
 	let autosaveTimer: ReturnType<typeof setTimeout> | undefined;
+	let localBackupTimer: ReturnType<typeof setTimeout> | undefined;
+	let inFlightSave: Promise<void> | null = null;
 
-	const storagePrefix = $derived(`ielts:v1:${data.userId}:${exam.id}:${submissionId || 'new'}`);
+	const storageKey = $derived(`ielts:v1:${data.userId}:${exam.id}:draft`);
 
 	const totalDurationSeconds = $derived(exam.duration_minutes * 60);
 	const remainingSeconds = $derived(Math.max(0, totalDurationSeconds - elapsedSeconds));
+	const overtimeSeconds = $derived(Math.max(0, elapsedSeconds - totalDurationSeconds));
 	const isLowTime = $derived(remainingSeconds <= 300);
 	const remainingLabel = $derived.by(() => {
+		if (allowOvertime && overtimeSeconds > 0) {
+			const m = Math.floor(overtimeSeconds / 60);
+			const s = overtimeSeconds % 60;
+			return `+${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+		}
 		const m = Math.floor(remainingSeconds / 60);
 		const s = remainingSeconds % 60;
 		return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
@@ -62,11 +75,11 @@
 		return [];
 	});
 
-	function persistLocalBackup() {
+	function persistLocalBackupNow() {
 		if (!browser) return;
 		try {
 			localStorage.setItem(
-				`${storagePrefix}:draft`,
+				storageKey,
 				JSON.stringify({ answers, flagged, highlightsByPassage, notes, updatedAt: Date.now() })
 			);
 		} catch {
@@ -74,35 +87,50 @@
 		}
 	}
 
-	async function saveDraftToServer() {
-		if (!browser || saving) return;
-		saving = true;
-		saveStatusText = 'Saving...';
-		try {
-			const fd = new FormData();
-			fd.set('submissionId', submissionId);
-			fd.set('track', data.track);
-			fd.set('elapsedSeconds', String(elapsedSeconds));
-			fd.set('answersJson', JSON.stringify(answers));
-			const res = await fetch('?/saveDraft', {
-				method: 'POST',
-				body: fd,
-				headers: { accept: 'application/json' }
-			});
-			if (!res.ok) throw new Error('Network error');
-			const json = await res.json();
-			const resultData = typeof json?.data === 'string' ? JSON.parse(json.data) : json?.data;
-			if (Array.isArray(resultData)) {
-				const subId = resultData.find((v) => typeof v === 'string' && v.length >= 32);
-				if (subId) submissionId = subId;
+	function persistLocalBackup() {
+		if (!browser) return;
+		clearTimeout(localBackupTimer);
+		localBackupTimer = setTimeout(() => persistLocalBackupNow(), 300);
+	}
+
+	function saveDraftToServer(): Promise<void> {
+		if (!browser || submitting) return Promise.resolve();
+		if (inFlightSave) return inFlightSave;
+		const run = (async () => {
+			saving = true;
+			saveStatusText = 'Saving...';
+			try {
+				const fd = new FormData();
+				fd.set('submissionId', submissionId);
+				fd.set('track', data.track);
+				fd.set('elapsedSeconds', String(elapsedSeconds));
+				fd.set('answersJson', JSON.stringify(answers));
+				const res = await fetch('?/saveDraft', {
+					method: 'POST',
+					body: fd,
+					headers: { accept: 'application/json' }
+				});
+				if (!res.ok) throw new Error('Network error');
+				const actionResult = deserialize(await res.text());
+				if (actionResult.type === 'success') {
+					const returnedId = actionResult.data?.submissionId;
+					if (typeof returnedId === 'string' && returnedId.length > 0) {
+						submissionId = returnedId;
+					}
+				} else {
+					throw new Error('Save failed');
+				}
+				const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+				saveStatusText = `Saved ${nowStr}`;
+			} catch {
+				saveStatusText = 'Saved locally — offline';
+			} finally {
+				saving = false;
+				inFlightSave = null;
 			}
-			const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-			saveStatusText = `Saved ${nowStr}`;
-		} catch {
-			saveStatusText = 'Saved locally — offline';
-		} finally {
-			saving = false;
-		}
+		})();
+		inFlightSave = run;
+		return run;
 	}
 
 	function scheduleAutosave() {
@@ -134,7 +162,8 @@
 		}
 		requestAnimationFrame(() => {
 			const el = document.getElementById(`q-item-${item.id}`);
-			el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+			el?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
 			const input = document.getElementById(`input-${item.id}`);
 			input?.focus();
 		});
@@ -162,17 +191,42 @@
 		}
 	}
 
-	function triggerFinalSubmit() {
+	async function triggerFinalSubmit() {
+		if (submitting) return;
+		submitting = true;
+		clearTimeout(autosaveTimer);
+		clearTimeout(localBackupTimer);
+		if (inFlightSave) {
+			await inFlightSave;
+		}
 		submitAnswersJson = JSON.stringify(answers);
 		confirmSubmitOpen = false;
+		if (browser) {
+			try {
+				localStorage.removeItem(storageKey);
+			} catch {
+				// Ignore storage cleanup errors
+			}
+		}
 		requestAnimationFrame(() => submitFormEl?.requestSubmit());
 	}
 
 	onMount(() => {
 		try {
-			const raw = localStorage.getItem(`${storagePrefix}:draft`);
+			const raw = localStorage.getItem(storageKey);
 			if (raw) {
 				const parsed = JSON.parse(raw);
+				const serverUpdatedMs = data.draftSubmission?.updated_at
+					? Date.parse(data.draftSubmission.updated_at)
+					: 0;
+				if (
+					parsed.answers &&
+					typeof parsed.answers === 'object' &&
+					typeof parsed.updatedAt === 'number' &&
+					parsed.updatedAt > serverUpdatedMs
+				) {
+					answers = { ...answers, ...parsed.answers };
+				}
 				if (parsed.flagged) flagged = parsed.flagged;
 				if (parsed.highlightsByPassage) highlightsByPassage = parsed.highlightsByPassage;
 				if (typeof parsed.notes === 'string') notes = parsed.notes;
@@ -182,12 +236,27 @@
 		}
 
 		const tick = setInterval(() => {
-			if (!timerPaused) elapsedSeconds += 1;
+			if (timerPaused) return;
+			elapsedSeconds += 1;
+			const rem = totalDurationSeconds - elapsedSeconds;
+			if (rem === 300) {
+				timerAnnouncement = '5 minutes remaining.';
+			} else if (rem === 60) {
+				timerAnnouncement = '1 minute remaining.';
+			} else if (rem === 0) {
+				timerAnnouncement = allowOvertime
+					? 'Time elapsed. Overtime counter started.'
+					: 'Time is up. Submitting your exam.';
+				if (!allowOvertime && !autoSubmittedAtZero) {
+					autoSubmittedAtZero = true;
+					void triggerFinalSubmit();
+				}
+			}
 		}, 1000);
 
 		const onVis = () => {
 			if (document.visibilityState === 'hidden') {
-				persistLocalBackup();
+				persistLocalBackupNow();
 			}
 		};
 		document.addEventListener('visibilitychange', onVis);
@@ -195,6 +264,7 @@
 		return () => {
 			clearInterval(tick);
 			clearTimeout(autosaveTimer);
+			clearTimeout(localBackupTimer);
 			document.removeEventListener('visibilitychange', onVis);
 		};
 	});
@@ -206,7 +276,7 @@
 	<title>{exam.title} — IELTS Exam</title>
 </svelte:head>
 
-<div class="flex min-h-screen flex-col bg-background text-foreground">
+<div class="flex min-h-dvh flex-col bg-background text-foreground">
 	<ExamHeader
 		title={exam.title}
 		skillLabel={exam.skill}
@@ -215,10 +285,13 @@
 		{remainingLabel}
 		{isLowTime}
 		{timerPaused}
+		{allowOvertime}
+		{timerAnnouncement}
 		{saveStatusText}
 		{notesOpen}
 		{saving}
 		onTogglePause={() => (timerPaused = !timerPaused)}
+		onToggleOvertime={() => (allowOvertime = !allowOvertime)}
 		onToggleNotes={() => (notesOpen = !notesOpen)}
 		onSaveDraft={() => void saveDraftToServer()}
 		onSubmitClick={() => (confirmSubmitOpen = true)}
@@ -258,7 +331,7 @@
 						type="button"
 						aria-pressed={mobileReadingPane === 'passage'}
 						onclick={() => (mobileReadingPane = 'passage')}
-						class="min-h-9 rounded-lg px-3 text-xs font-semibold {mobileReadingPane === 'passage'
+						class="min-h-11 rounded-lg px-3 text-xs font-semibold sm:min-h-9 {mobileReadingPane === 'passage'
 							? 'bg-primary text-primary-foreground'
 							: 'text-muted-foreground'}"
 					>
@@ -268,7 +341,7 @@
 						type="button"
 						aria-pressed={mobileReadingPane === 'questions'}
 						onclick={() => (mobileReadingPane = 'questions')}
-						class="min-h-9 rounded-lg px-3 text-xs font-semibold {mobileReadingPane === 'questions'
+						class="min-h-11 rounded-lg px-3 text-xs font-semibold sm:min-h-9 {mobileReadingPane === 'questions'
 							? 'bg-primary text-primary-foreground'
 							: 'text-muted-foreground'}"
 					>
@@ -299,6 +372,7 @@
 				<div class={mobileReadingPane === 'questions' ? 'block' : 'hidden lg:block'}>
 					<QuestionRenderer
 						questions={currentPassage.questions}
+						questionGroups={currentPassage.questionGroups}
 						{answers}
 						{flagged}
 						onAnswer={handleAnswer}
@@ -326,10 +400,13 @@
 					{/each}
 				</div>
 
-				<ListeningAudioPlayer part={currentPart} />
+				{#key currentPart.id}
+					<ListeningAudioPlayer part={currentPart} />
+				{/key}
 
 				<QuestionRenderer
 					questions={currentPart.questions}
+					questionGroups={currentPart.questionGroups}
 					{answers}
 					{flagged}
 					onAnswer={handleAnswer}
@@ -386,7 +463,7 @@
 							value={text}
 							oninput={(e) => handleAnswer(task.id, (e.currentTarget as HTMLTextAreaElement).value)}
 							placeholder={`Write your ${task.title} response here...`}
-							class="mt-4 w-full rounded-xl border border-border-strong bg-background p-3.5 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+							class="mt-4 w-full rounded-xl border border-input bg-background p-3.5 text-base leading-relaxed text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none sm:text-sm"
 						></textarea>
 					</section>
 				{/each}
@@ -442,10 +519,11 @@
 					</button>
 					<button
 						type="button"
+						disabled={submitting}
 						onclick={triggerFinalSubmit}
-						class="min-h-11 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+						class="min-h-11 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
 					>
-						Confirm &amp; submit
+						{submitting ? 'Submitting...' : 'Confirm & submit'}
 					</button>
 				</div>
 			</div>

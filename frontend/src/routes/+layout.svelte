@@ -141,7 +141,20 @@
 		}
 	]);
 
-	const mobileTabItems = $derived([...navGroups[0].items, ...navGroups[1].items]);
+	$effect(() => {
+		workspace.setUserScope(data.user?.id ?? null);
+	});
+
+	const mobileTabItems = $derived([
+		navGroups[0].items[0],
+		navGroups[0].items[1],
+		navGroups[0].items[2],
+		navGroups[2].items[0]
+	]);
+
+	const isMoreTabActive = $derived(
+		isActive('/id-check') || isActive('/policy') || isActive('/templates') || isActive('/settings')
+	);
 
 	const currentPageTourId = $derived.by((): TourId => {
 		const path = page.url.pathname;
@@ -197,22 +210,30 @@
 
 <svelte:window onkeydown={handleWindowKeydown} onclick={handleWindowClick} />
 
-{#if isLoginPage || isExamFocusMode}
+{#if isLoginPage}
 	{@render children()}
-{:else if onboarding.showWelcome}
-	<WelcomeFlow />
-{:else}
+{:else if isExamFocusMode}
 	<a
 		href="#main-content"
 		class="fixed top-3 left-3 z-50 -translate-y-24 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-transform focus:translate-y-0"
 	>
 		Skip to main content
 	</a>
+	{@render children()}
+{:else if onboarding.showWelcome && !page.url.pathname.startsWith('/ielts')}
+	<WelcomeFlow />
+{:else}
+	<a
+		href="#main-content"
+		class="fixed top-3 left-3 z-50 -translate-y-24 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-transform focus:translate-y-0 print:hidden"
+	>
+		Skip to main content
+	</a>
 
-	<div class="min-h-screen bg-background text-foreground lg:flex">
+	<div class="min-h-dvh bg-background text-foreground lg:flex">
 		<!-- Desktop Sidebar -->
 		<aside
-			class="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[268px] lg:shrink-0 lg:flex-col lg:border-r lg:border-sidebar-border lg:bg-sidebar"
+			class="hidden print:hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[268px] lg:shrink-0 lg:flex-col lg:border-r lg:border-sidebar-border lg:bg-sidebar"
 		>
 			<!-- Brand + Active Journey Switcher -->
 			<div
@@ -669,7 +690,7 @@
 			<!-- Main Content -->
 			<main
 				id="main-content"
-				class="min-w-0 flex-1 px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:py-8 lg:pb-12"
+				class="min-w-0 flex-1 px-4 py-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:py-8 lg:pb-12 print:p-0"
 			>
 				<div class="mx-auto max-w-[1120px]">
 					{@render children()}
@@ -680,13 +701,13 @@
 		<!-- Mobile Bottom Nav -->
 		<nav
 			aria-label="Mobile quick navigation"
-			class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-card lg:hidden"
+			class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
 		>
 			{#each mobileTabItems as item}
 				<a
 					href={item.href}
 					aria-current={isActive(item.href) ? 'page' : undefined}
-					class="flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium {isActive(
+					class="flex min-h-11 flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium {isActive(
 						item.href
 					)
 						? 'font-semibold text-primary'
@@ -696,6 +717,19 @@
 					<span>{item.shortLabel}</span>
 				</a>
 			{/each}
+			<button
+				type="button"
+				onclick={() => (mobileMenuOpen = !mobileMenuOpen)}
+				aria-expanded={mobileMenuOpen}
+				aria-controls="mobile-nav-drawer"
+				class="flex min-h-11 flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium {isMoreTabActive ||
+				mobileMenuOpen
+					? 'font-semibold text-primary'
+					: 'text-muted-foreground'}"
+			>
+				<Menu size={18} strokeWidth={1.85} />
+				<span>More</span>
+			</button>
 		</nav>
 	</div>
 

@@ -2,6 +2,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { ListeningExamPayload, PublishExamBundle } from '../../src/lib/ielts/types';
+import { createSupabaseAdmin } from './supabase-admin';
 
 const args = process.argv.slice(2);
 if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
@@ -21,6 +22,7 @@ const engine = engineIdx >= 0 ? args[engineIdx + 1] : 'kokoro';
 const outIdx = args.indexOf('--out-dir');
 const outDir = outIdx >= 0 ? args[outIdx + 1] : 'scratch/ielts/audio';
 const dryRun = args.includes('--dry-run');
+const upload = args.includes('--upload');
 
 if (!bundlePath) {
 	console.error('Missing <listening-bundle.json>');
@@ -104,6 +106,26 @@ await writeFile(
 	JSON.stringify({ slug: bundle.slug, engine, parts: manifest }, null, 2),
 	'utf8'
 );
+
+if (upload) {
+	const supabase = createSupabaseAdmin();
+	for (const part of bundle.payload.parts) {
+		const mp3Path = join(outDir, bundle.slug, `${part.id}.mp3`);
+		const bytes = await readFile(mp3Path);
+		const storagePath = `${bundle.slug}/${part.id}.mp3`;
+		const { error: uploadErr } = await supabase.storage
+			.from('ielts-audio')
+			.upload(storagePath, bytes, { contentType: 'audio/mpeg', upsert: true });
+		if (uploadErr) {
+			console.error(`Failed to upload ${storagePath}:`, uploadErr.message);
+			process.exit(1);
+		}
+		part.audioUrl = `storage://ielts-audio/${storagePath}`;
+	}
+	await writeFile(bundlePath, JSON.stringify(bundle, null, 2), 'utf8');
+	console.log(`Uploaded ${bundle.payload.parts.length} MP3 part(s) to ielts-audio and updated ${bundlePath}.`);
+	process.exit(0);
+}
 
 console.log(
 	`Wrote synthesis manifest to ${join(outDir, bundle.slug, 'manifest.json')}.\n` +

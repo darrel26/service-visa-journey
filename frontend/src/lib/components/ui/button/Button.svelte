@@ -16,10 +16,10 @@
 	} as const;
 
 	const BUTTON_SIZES = {
-		sm: 'h-8 px-3 text-xs rounded-lg',
-		default: 'h-10 px-4 text-sm rounded-xl',
+		sm: 'h-8 [@media(pointer:coarse)]:min-h-11 px-3 text-xs rounded-lg',
+		default: 'h-10 [@media(pointer:coarse)]:min-h-11 px-4 text-sm rounded-xl',
 		lg: 'h-11 px-5 text-sm rounded-xl',
-		icon: 'h-9 w-9 p-0 text-sm rounded-xl'
+		icon: 'h-9 w-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 p-0 text-sm rounded-xl'
 	} as const;
 
 	type ButtonVariant = keyof typeof BUTTON_VARIANTS;

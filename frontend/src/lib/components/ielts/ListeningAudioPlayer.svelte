@@ -11,28 +11,53 @@
 	} = $props();
 
 	let audioEl: HTMLAudioElement | undefined = $state();
-	let playedOnce = $state(false);
+	let playedByPart = $state<Record<string, boolean>>({});
 	let speaking = $state(false);
+	let ttsCancelled = false;
+
+	const playedOnce = $derived(Boolean(playedByPart[part.id]));
+
+	$effect(() => {
+		const _currentId = part.id;
+		return () => {
+			stopTts();
+		};
+	});
 
 	function playTtsFallback() {
 		if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
 		window.speechSynthesis.cancel();
-		const text = part.scriptSegments.map((s) => `${s.speaker}: ${s.text}`).join('. ');
-		const utter = new SpeechSynthesisUtterance(text);
-		utter.lang = 'en-GB';
-		utter.rate = 0.96;
-		utter.onend = () => {
-			speaking = false;
-			playedOnce = true;
-		};
-		utter.onerror = () => {
-			speaking = false;
-		};
+		ttsCancelled = false;
+		const segments = part.scriptSegments;
+		if (segments.length === 0) return;
+
 		speaking = true;
-		window.speechSynthesis.speak(utter);
+		let index = 0;
+
+		const speakNext = () => {
+			if (ttsCancelled || index >= segments.length) {
+				speaking = false;
+				if (!ttsCancelled) {
+					playedByPart = { ...playedByPart, [part.id]: true };
+				}
+				return;
+			}
+			const seg = segments[index++];
+			const utter = new SpeechSynthesisUtterance(`${seg.speaker}: ${seg.text}`);
+			utter.lang = seg.accent ?? 'en-GB';
+			utter.rate = 0.96;
+			utter.onend = () => speakNext();
+			utter.onerror = () => {
+				speaking = false;
+			};
+			window.speechSynthesis.speak(utter);
+		};
+
+		speakNext();
 	}
 
 	function stopTts() {
+		ttsCancelled = true;
 		if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
 			window.speechSynthesis.cancel();
 		}
@@ -40,7 +65,7 @@
 	}
 
 	function handleAudioEnded() {
-		playedOnce = true;
+		playedByPart = { ...playedByPart, [part.id]: true };
 	}
 
 	function replayAudio() {
@@ -62,7 +87,7 @@
 				type="button"
 				aria-pressed={examMode}
 				onclick={() => (examMode = true)}
-				class="min-h-9 rounded-lg px-2.5 font-semibold {examMode
+				class="min-h-11 rounded-lg px-2.5 font-semibold sm:min-h-9 {examMode
 					? 'bg-primary text-primary-foreground'
 					: 'text-muted-foreground hover:text-foreground'}"
 			>
@@ -72,7 +97,7 @@
 				type="button"
 				aria-pressed={!examMode}
 				onclick={() => (examMode = false)}
-				class="min-h-9 rounded-lg px-2.5 font-semibold {!examMode
+				class="min-h-11 rounded-lg px-2.5 font-semibold sm:min-h-9 {!examMode
 					? 'bg-primary text-primary-foreground'
 					: 'text-muted-foreground hover:text-foreground'}"
 			>
@@ -123,7 +148,7 @@
 					<button
 						type="button"
 						onclick={stopTts}
-						class="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-danger px-3.5 text-xs font-semibold text-white"
+						class="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-danger px-3.5 text-xs font-semibold text-destructive-foreground"
 					>
 						<Square size={13} />
 						Stop browser speech

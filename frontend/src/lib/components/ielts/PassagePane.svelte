@@ -30,11 +30,23 @@
 		const paragraphIndex = Number(el.getAttribute('data-paragraph-index'));
 		if (!Number.isInteger(paragraphIndex)) return;
 		const fullText = passage.paragraphs[paragraphIndex] ?? '';
-		const selectedText = sel.toString().trim();
-		if (!selectedText) return;
-		const start = fullText.indexOf(selectedText);
-		if (start < 0) return;
-		onAddHighlight({ paragraphIndex, start, end: start + selectedText.length });
+		const selectedText = sel.toString();
+		if (!selectedText.trim()) return;
+		let start = -1;
+		try {
+			const preRange = document.createRange();
+			preRange.setStart(el, 0);
+			preRange.setEnd(range.startContainer, range.startOffset);
+			start = preRange.toString().length;
+		} catch {
+			start = fullText.indexOf(selectedText.trim());
+		}
+		if (start < 0 || start >= fullText.length) return;
+		onAddHighlight({
+			paragraphIndex,
+			start,
+			end: Math.min(fullText.length, start + selectedText.length)
+		});
 		sel.removeAllRanges();
 	}
 
@@ -74,20 +86,22 @@
 
 <article
 	aria-label={`${passage.label}: ${passage.title}`}
-	class="rounded-2xl border border-border bg-card p-5 lg:max-h-[calc(100vh-14rem)] lg:overflow-y-auto"
+	class="rounded-2xl border border-border bg-card p-5 overscroll-contain lg:max-h-[calc(100dvh-14rem)] lg:overflow-y-auto"
 >
 	<div class="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-3">
 		<div>
-			<p class="text-xs font-semibold text-muted-foreground">{passage.label}</p>
-			<h2 class="mt-0.5 text-lg font-bold tracking-tight text-foreground">{passage.title}</h2>
-			{#if passage.subtitle}
-				<p class="mt-1 text-xs text-muted-foreground">{passage.subtitle}</p>
-			{/if}
+			<h2 class="text-lg font-bold tracking-tight text-foreground">
+				{passage.title}
+			</h2>
+			<p class="mt-0.5 text-xs font-medium text-muted-foreground">
+				{passage.label}{#if passage.subtitle} · {passage.subtitle}{/if}
+			</p>
 		</div>
 
 		<div class="flex items-center gap-1.5">
 			<button
 				type="button"
+				onpointerdown={(e) => e.preventDefault()}
 				onclick={handleHighlightSelection}
 				class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-secondary"
 			>
@@ -99,7 +113,7 @@
 					type="button"
 					onclick={onClearHighlights}
 					aria-label="Clear passage highlights"
-					class="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-background px-2.5 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground"
+					class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border bg-background px-2.5 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground"
 				>
 					<Trash2 size={13} />
 				</button>

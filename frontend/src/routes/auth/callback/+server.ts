@@ -9,6 +9,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 	if (code && locals.supabase) {
 		const { error } = await locals.supabase.auth.exchangeCodeForSession(code);
 		if (error) {
+			console.error('[auth/callback] exchangeCodeForSession failed:', error.message);
 			throw redirect(303, '/login');
 		}
 	}

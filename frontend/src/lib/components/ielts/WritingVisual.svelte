@@ -14,10 +14,43 @@
 		return Math.max(1, ...all);
 	});
 
-	const colors = ['#0f766e', '#2563eb', '#d97706', '#7c3aed'];
+	// Warm design-system data palette paired with stroke dash patterns (never color-only)
+	const colors = ['#1c1917', '#b45309', '#15803d', '#78716c'];
+	const dashPatterns = ['', '6 3', '2 2', '8 3 2 3'];
+
+	const yTicks = $derived([0, Math.round(maxVal / 2), maxVal]);
+
+	const pieSlices = $derived.by(() => {
+		if (visual.kind !== 'pie_chart' || !visual.categories || !visual.series?.[0]) return [];
+		const vals = visual.series[0].values;
+		const total = Math.max(1, vals.reduce((a, b) => a + b, 0));
+		let angle = -Math.PI / 2;
+		return visual.categories.map((label, idx) => {
+			const v = vals[idx] ?? 0;
+			const frac = v / total;
+			const start = angle;
+			const end = angle + frac * Math.PI * 2;
+			angle = end;
+			const largeArc = frac > 0.5 ? 1 : 0;
+			const r = 64;
+			const cx = 90;
+			const cy = 85;
+			const x1 = cx + r * Math.cos(start);
+			const y1 = cy + r * Math.sin(start);
+			const x2 = cx + r * Math.cos(end);
+			const y2 = cy + r * Math.sin(end);
+			return {
+				label,
+				value: v,
+				pct: Math.round(frac * 100),
+				d: `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z`,
+				color: colors[idx % colors.length]
+			};
+		});
+	});
 </script>
 
-<figure class="mt-4 rounded-xl bg-secondary/40 p-4">
+<figure class="mt-4 rounded-xl bg-secondary/40 p-4 print:break-inside-avoid">
 	<figcaption class="text-xs font-bold text-foreground">
 		{visual.title}
 		{#if visual.unit}
@@ -46,32 +79,57 @@
 				</tbody>
 			</table>
 		</div>
-	{:else if visual.kind === 'process' && visual.steps}
+	{:else if (visual.kind === 'process' || visual.kind === 'map') && visual.steps}
 		<ol class="mt-3 flex flex-wrap items-center gap-2">
 			{#each visual.steps as step, idx (idx)}
 				<li class="flex items-center gap-2">
 					<span class="rounded-lg bg-card px-3 py-1.5 text-xs font-medium text-foreground">
-						<span class="font-mono font-bold text-primary">{idx + 1}.</span> {step}
+						<span class="tabular font-mono font-bold text-foreground">{idx + 1}.</span> {step}
 					</span>
-					{#if idx < visual.steps.length - 1}
+					{#if visual.kind === 'process' && idx < visual.steps.length - 1}
 						<span aria-hidden="true" class="text-muted-foreground">→</span>
 					{/if}
 				</li>
 			{/each}
 		</ol>
+	{:else if visual.kind === 'pie_chart' && pieSlices.length > 0}
+		<div class="mt-3 flex flex-wrap items-center gap-4">
+			<svg viewBox="0 0 180 170" role="img" aria-label={visual.title} class="h-40 w-44 shrink-0">
+				{#each pieSlices as slice}
+					<path d={slice.d} fill={slice.color} stroke="#ffffff" stroke-width="1.5" />
+				{/each}
+			</svg>
+			<ul class="space-y-1.5 text-xs text-foreground">
+				{#each pieSlices as slice}
+					<li class="flex items-center gap-2">
+						<span class="h-2.5 w-2.5 shrink-0 rounded-full" style={`background:${slice.color}`}></span>
+						<span class="font-medium">{slice.label}:</span>
+						<span class="tabular font-mono text-muted-foreground">{slice.value} ({slice.pct}%)</span>
+					</li>
+				{/each}
+			</ul>
+		</div>
 	{:else if (visual.kind === 'bar_chart' || visual.kind === 'line_chart') && visual.categories && visual.series}
 		<svg
-			viewBox="0 0 420 180"
+			viewBox="0 0 420 185"
 			role="img"
 			aria-label={visual.title}
 			class="mt-3 h-auto w-full max-w-xl"
 		>
-			<line x1="36" y1="150" x2="405" y2="150" stroke="currentColor" stroke-opacity="0.25" />
-			<line x1="36" y1="16" x2="36" y2="150" stroke="currentColor" stroke-opacity="0.25" />
+			<line x1="42" y1="150" x2="405" y2="150" stroke="currentColor" stroke-opacity="0.25" />
+			<line x1="42" y1="16" x2="42" y2="150" stroke="currentColor" stroke-opacity="0.25" />
+
+			{#each yTicks as tick}
+				{@const ty = 150 - (tick / maxVal) * 124}
+				<line x1="42" y1={ty} x2="405" y2={ty} stroke="currentColor" stroke-opacity="0.08" />
+				<text x="36" y={ty + 3} text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">
+					{tick}
+				</text>
+			{/each}
 
 			{#if visual.kind === 'bar_chart'}
 				{#each visual.categories as cat, ci}
-					{@const groupX = 48 + ci * (340 / Math.max(1, visual.categories.length))}
+					{@const groupX = 52 + ci * (340 / Math.max(1, visual.categories.length))}
 					{@const barW = Math.max(8, Math.min(24, 240 / (visual.categories.length * Math.max(1, visual.series.length))))}
 					{#each visual.series as s, si}
 						{@const val = s.values[ci] ?? 0}
@@ -85,22 +143,33 @@
 							fill={colors[si % colors.length]}
 						/>
 					{/each}
-					<text x={groupX + 8} y="166" font-size="10" fill="currentColor" opacity="0.75">{cat}</text>
+					<text x={groupX + 8} y="168" font-size="9" fill="currentColor" opacity="0.75">{cat}</text>
 				{/each}
 			{:else}
 				{#each visual.series as s, si}
 					{@const pts = visual.categories
 						.map((_, ci) => {
-							const x = 48 + ci * (340 / Math.max(1, visual.categories!.length - 1 || 1));
+							const x = 52 + ci * (340 / Math.max(1, visual.categories!.length - 1 || 1));
 							const y = 150 - ((s.values[ci] ?? 0) / maxVal) * 124;
 							return `${x},${y}`;
 						})
 						.join(' ')}
-					<polyline fill="none" stroke={colors[si % colors.length]} stroke-width="2.2" points={pts} />
+					<polyline
+						fill="none"
+						stroke={colors[si % colors.length]}
+						stroke-width="2.2"
+						stroke-dasharray={dashPatterns[si % dashPatterns.length] || undefined}
+						points={pts}
+					/>
+					{#each visual.categories as _, ci}
+						{@const x = 52 + ci * (340 / Math.max(1, visual.categories.length - 1 || 1))}
+						{@const y = 150 - ((s.values[ci] ?? 0) / maxVal) * 124}
+						<circle cx={x} cy={y} r="3" fill={colors[si % colors.length]} />
+					{/each}
 				{/each}
 				{#each visual.categories as cat, ci}
-					{@const x = 48 + ci * (340 / Math.max(1, visual.categories.length - 1 || 1))}
-					<text {x} y="166" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">{cat}</text>
+					{@const x = 52 + ci * (340 / Math.max(1, visual.categories.length - 1 || 1))}
+					<text {x} y="168" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">{cat}</text>
 				{/each}
 			{/if}
 		</svg>
@@ -113,11 +182,36 @@
 				</span>
 			{/each}
 		</div>
+
+		<!-- Screen-reader accessible data table -->
+		<table class="sr-only">
+			<caption>{visual.title}</caption>
+			<thead>
+				<tr>
+					<th>Category</th>
+					{#each visual.series as s}
+						<th>{s.label}</th>
+					{/each}
+				</tr>
+			</thead>
+			<tbody>
+				{#each visual.categories as cat, ci}
+					<tr>
+						<td>{cat}</td>
+						{#each visual.series as s}
+							<td>{s.values[ci] ?? 0}</td>
+						{/each}
+					</tr>
+				{/each}
+			</tbody>
+		</table>
 	{/if}
 
 	{#if fallbackSummary}
 		<details class="mt-3 text-xs text-muted-foreground">
-			<summary class="cursor-pointer font-semibold text-foreground">Accessible data summary</summary>
+			<summary class="inline-flex min-h-11 cursor-pointer items-center font-semibold text-foreground sm:min-h-8">
+				Accessible data summary
+			</summary>
 			<p class="mt-1.5 whitespace-pre-line leading-relaxed">{fallbackSummary}</p>
 		</details>
 	{/if}

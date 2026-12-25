@@ -1,5 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { isLimited, recordFailure } from '#lib/server/rate-limit.ts';
+
+const POLICY_RATE_LIMIT_MAX = 10;
+const POLICY_RATE_LIMIT_WINDOW_MS = 60_000;
+const MAX_REDIRECT_HOPS = 3;
 
 async function sha256Hex(input: string): Promise<string> {
 	const data = new TextEncoder().encode(input);
@@ -60,10 +65,21 @@ function normalizeHtmlToText(html: string): string {
 		.trim();
 }
 
-export const POST: RequestHandler = async ({ request }) => {
-	let body: { sources?: CheckRequestItem[] };
+export const POST: RequestHandler = async ({ request, locals }) => {
+	const userId = locals.user?.id ?? 'anon';
+	const rateKey = `policy:${userId}`;
+	const retryAfter = isLimited(rateKey, POLICY_RATE_LIMIT_MAX);
+	if (retryAfter > 0) {
+		return json(
+			{ error: `Too many policy checks. Retry in ${retryAfter}s.` },
+			{ status: 429, headers: { 'Retry-After': String(retryAfter) } }
+		);
+	}
+	recordFailure(rateKey, POLICY_RATE_LIMIT_WINDOW_MS);
+
+	let body: { sources?: unknown[] };
 	try {
-		body = (await request.json()) as { sources?: CheckRequestItem[] };
+		body = (await request.json()) as { sources?: unknown[] };
 	} catch {
 		return json({ error: 'Invalid JSON body' }, { status: 400 });
 	}
@@ -74,7 +90,17 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	const results = await Promise.all(
-		sources.map(async (src) => {
+		sources.map(async (rawSrc) => {
+			if (
+				!rawSrc ||
+				typeof rawSrc !== 'object' ||
+				typeof (rawSrc as CheckRequestItem).id !== 'string' ||
+				typeof (rawSrc as CheckRequestItem).url !== 'string'
+			) {
+				return { id: '', ok: false, error: 'Invalid source entry' };
+			}
+			const src = rawSrc as CheckRequestItem;
+
 			let parsedUrl: URL;
 			try {
 				parsedUrl = new URL(src.url);
@@ -94,19 +120,58 @@ export const POST: RequestHandler = async ({ request }) => {
 			const timeout = setTimeout(() => controller.abort(), 8000);
 
 			try {
-				const response = await fetch(parsedUrl.toString(), {
-					signal: controller.signal,
-					headers: {
-						'User-Agent': 'MobilityPrepPolicyMonitor/1.0 (+official-check)',
-						Accept: 'text/html,application/xhtml+xml'
+				let currentUrl = parsedUrl;
+				let response: Response | null = null;
+				for (let hop = 0; hop <= MAX_REDIRECT_HOPS; hop += 1) {
+					const res = await fetch(currentUrl.toString(), {
+						signal: controller.signal,
+						redirect: 'manual',
+						headers: {
+							'User-Agent': 'MobilityPrepPolicyMonitor/1.0 (+official-check)',
+							Accept: 'text/html,application/xhtml+xml'
+						}
+					});
+
+					if (res.status >= 300 && res.status < 400) {
+						const location = res.headers.get('location');
+						res.body?.cancel().catch(() => {});
+						if (!location || hop === MAX_REDIRECT_HOPS) {
+							return {
+								id: src.id,
+								ok: false,
+								error: 'Redirect limit exceeded or missing redirect target'
+							};
+						}
+						let nextUrl: URL;
+						try {
+							nextUrl = new URL(location, currentUrl);
+						} catch {
+							return { id: src.id, ok: false, error: 'Invalid redirect URL' };
+						}
+						if (nextUrl.protocol !== 'https:' || !ALLOWED_HOSTS.has(nextUrl.hostname)) {
+							return {
+								id: src.id,
+								ok: false,
+								error: 'Redirect target outside server allowlist — open and review manually'
+							};
+						}
+						currentUrl = nextUrl;
+						continue;
 					}
-				});
+
+					response = res;
+					break;
+				}
+
+				if (!response) {
+					return { id: src.id, ok: false, error: 'No response received' };
+				}
 
 				if (!response.ok) {
 					return {
 						id: src.id,
 						ok: false,
-						error: `HTTP ${response.status} from ${parsedUrl.hostname}`
+						error: `HTTP ${response.status} from ${currentUrl.hostname}`
 					};
 				}
 

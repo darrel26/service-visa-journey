@@ -34,7 +34,8 @@ const DEFAULT_PERSISTED: PersistedOnboarding = {
 };
 
 function loadPersisted(): PersistedOnboarding {
-	if (!browser) return { ...DEFAULT_PERSISTED, collapsedGuides: {} };
+	// Never render WelcomeFlow during SSR to avoid a full-page hydration flash
+	if (!browser) return { ...DEFAULT_PERSISTED, completedWelcome: true, collapsedGuides: {} };
 	try {
 		const raw = localStorage.getItem(STORAGE_KEY);
 		if (raw) {

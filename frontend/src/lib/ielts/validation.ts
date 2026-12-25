@@ -240,8 +240,17 @@ export function validatePublishReviewInput(
 		}
 	}
 	if (Array.isArray(raw.item_feedback)) {
+		const seenIds = new Set<string>();
 		for (let i = 0; i < raw.item_feedback.length; i++) {
 			const item = raw.item_feedback[i] as Record<string, unknown> | null;
+			const qid = typeof item?.questionId === 'string' ? item.questionId.trim() : '';
+			if (!qid) {
+				errors.push(`item_feedback[${i}].questionId must be a non-empty string`);
+			} else if (seenIds.has(qid)) {
+				errors.push(`item_feedback[${i}].questionId "${qid}" is duplicated`);
+			} else {
+				seenIds.add(qid);
+			}
 			if (item && typeof item.note === 'string' && containsRawHtml(item.note)) {
 				errors.push(`item_feedback[${i}].note must not contain raw HTML`);
 			}
@@ -295,18 +304,42 @@ export function validatePublishReviewInput(
 		}
 	}
 
-	// Optional private-key leak check
+	// Optional private-key leak check across all student-visible review fields
 	if (context?.privateKeyPhrases && context.privateKeyPhrases.length > 0) {
-		const studentVisible = [
-			typeof raw.summary === 'string' ? raw.summary : '',
-			...(Array.isArray(raw.strengths) ? raw.strengths.filter((s): s is string => typeof s === 'string') : [])
-		]
-			.join('\n')
-			.toLowerCase();
+		const parts: string[] = [];
+		if (typeof raw.summary === 'string') parts.push(raw.summary);
+		if (Array.isArray(raw.strengths)) {
+			for (const s of raw.strengths) if (typeof s === 'string') parts.push(s);
+		}
+		if (Array.isArray(raw.improvements)) {
+			for (const s of raw.improvements) if (typeof s === 'string') parts.push(s);
+		}
+		if (raw.criteria_scores && typeof raw.criteria_scores === 'object') {
+			for (const v of Object.values(raw.criteria_scores as Record<string, unknown>)) {
+				const comment = (v as { comment?: unknown } | null)?.comment;
+				if (typeof comment === 'string') parts.push(comment);
+			}
+		}
+		if (Array.isArray(raw.item_feedback)) {
+			for (const item of raw.item_feedback) {
+				const note = (item as { note?: unknown } | null)?.note;
+				if (typeof note === 'string') parts.push(note);
+			}
+		}
+		if (Array.isArray(raw.suggestions)) {
+			for (const s of raw.suggestions) {
+				if (!s || typeof s !== 'object') continue;
+				const rec = s as Record<string, unknown>;
+				for (const f of ['target', 'original', 'rewrite', 'reason', 'practiceTask']) {
+					if (typeof rec[f] === 'string') parts.push(rec[f] as string);
+				}
+			}
+		}
+		const studentVisible = parts.join('\n').toLowerCase();
 		for (const phrase of context.privateKeyPhrases) {
 			const clean = phrase.trim().toLowerCase();
 			if (clean.length >= 16 && studentVisible.includes(clean)) {
-				errors.push('summary/strengths must not leak private rubric notes or answer keys');
+				errors.push('student-visible review fields must not leak private rubric notes or answer keys');
 				break;
 			}
 		}

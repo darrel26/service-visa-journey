@@ -110,6 +110,16 @@ function createMemoryIeltsStore(initialExams: IeltsExamRow[] = [makeExam()]): Ie
 				) ?? null
 			);
 		},
+		async getActiveSubmission(userId, examId) {
+			return (
+				[...submissions.values()].find(
+					(s) =>
+						s.user_id === userId &&
+						s.exam_id === examId &&
+						(s.stage === 'submitted' || s.stage === 'reviewing')
+				) ?? null
+			);
+		},
 		async getReviewForSubmission(userId, submissionId) {
 			return (
 				[...reviews.values()].find((r) => r.user_id === userId && r.submission_id === submissionId) ??
@@ -230,5 +240,84 @@ describe('lib/server/ielts', () => {
 		expect(ws.loadError).toBeNull();
 		expect(ws.exams).toHaveLength(1);
 		expect(ws.target).toBe(7.5);
+	});
+
+	test('prevents duplicate drafts and blocks new submissions while an attempt is queued', async () => {
+		const store = createMemoryIeltsStore();
+
+		const firstDraft = await persistExamSubmission(store, {
+			userId: 'user-1',
+			examId: 'exam-1',
+			submissionId: '',
+			requestedTrack: 'academic',
+			elapsedSecondsRaw: '30',
+			answersJsonRaw: JSON.stringify({ task1: 'Initial draft', bogusKey: 'dropped' }),
+			targetStage: 'draft'
+		});
+		expect(firstDraft.ok).toBe(true);
+		if (!firstDraft.ok) return;
+
+		// Second save with empty submissionId reuses existing draft instead of inserting duplicate
+		const secondDraft = await persistExamSubmission(store, {
+			userId: 'user-1',
+			examId: 'exam-1',
+			submissionId: '',
+			requestedTrack: 'academic',
+			elapsedSecondsRaw: '60',
+			answersJsonRaw: JSON.stringify({ task1: 'Updated draft' }),
+			targetStage: 'draft'
+		});
+		expect(secondDraft.ok).toBe(true);
+		if (!secondDraft.ok) return;
+		expect(secondDraft.submissionId).toBe(firstDraft.submissionId);
+
+		// Submit the draft
+		const submitted = await persistExamSubmission(store, {
+			userId: 'user-1',
+			examId: 'exam-1',
+			submissionId: firstDraft.submissionId,
+			requestedTrack: 'academic',
+			elapsedSecondsRaw: '90',
+			answersJsonRaw: JSON.stringify({ task1: 'Final answer' }),
+			targetStage: 'submitted'
+		});
+		expect(submitted.ok).toBe(true);
+
+		// Workspace reports exam status as submitted
+		const ws = await loadIeltsWorkspace(store, 'user-1');
+		expect(ws.examStatusById['exam-1']?.stage).toBe('submitted');
+
+		// Loading exam session without submissionId redirects to the active submitted attempt
+		const session = await loadExamSession(store, 'user-1', 'exam-1', 'academic', null);
+		expect(session.status).toBe('redirect_submission');
+		expect(session.redirectSubmissionId).toBe(firstDraft.submissionId);
+
+		// Attempting to insert a brand-new submission while queued returns 409
+		const dup = await persistExamSubmission(store, {
+			userId: 'user-1',
+			examId: 'exam-1',
+			submissionId: '',
+			requestedTrack: 'academic',
+			elapsedSecondsRaw: '10',
+			answersJsonRaw: JSON.stringify({ task1: 'Duplicate attempt' }),
+			targetStage: 'submitted'
+		});
+		expect(dup.ok).toBe(false);
+		if (!dup.ok) expect(dup.status).toBe(409);
+	});
+
+	test('rejects oversized answers payloads with 400', async () => {
+		const store = createMemoryIeltsStore();
+		const res = await persistExamSubmission(store, {
+			userId: 'user-1',
+			examId: 'exam-1',
+			submissionId: '',
+			requestedTrack: 'academic',
+			elapsedSecondsRaw: '0',
+			answersJsonRaw: JSON.stringify({ task1: 'x'.repeat(210_000) }),
+			targetStage: 'draft'
+		});
+		expect(res.ok).toBe(false);
+		if (!res.ok) expect(res.status).toBe(400);
 	});
 });

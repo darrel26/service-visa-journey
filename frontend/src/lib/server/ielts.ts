@@ -1,7 +1,20 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { IeltsExamRow, IeltsReviewRow, IeltsSubmissionRow, IeltsTrack } from '#lib/ielts/types.ts';
+import type {
+	IeltsExamRow,
+	IeltsReviewRow,
+	IeltsSubmissionRow,
+	IeltsTrack,
+	SubmissionStage
+} from '#lib/ielts/types.ts';
 import type { AttemptRow, PendingSubmission } from '#lib/ielts/prediction.ts';
 import { countWords, parseTargetBand } from '#lib/ielts/validation.ts';
+
+const MAX_ANSWERS_JSON_BYTES = 200_000;
+
+export interface ExamAttemptStatus {
+	stage: SubmissionStage;
+	submissionId: string;
+}
 
 export interface SubmissionSummaryItem {
 	submission: IeltsSubmissionRow;
@@ -13,6 +26,7 @@ export interface SubmissionSummaryItem {
 export interface IeltsWorkspaceData {
 	exams: IeltsExamRow[];
 	submissions: SubmissionSummaryItem[];
+	examStatusById: Record<string, ExamAttemptStatus>;
 	attempts: AttemptRow[];
 	pending: PendingSubmission[];
 	target: number | null;
@@ -65,7 +79,9 @@ export interface IeltsStore {
 	getExamById(examId: string): Promise<IeltsExamRow | null>;
 	getUserSubmissionById(userId: string, submissionId: string, examId?: string): Promise<IeltsSubmissionRow | null>;
 	getLatestDraftSubmission(userId: string, examId: string): Promise<IeltsSubmissionRow | null>;
+	getActiveSubmission(userId: string, examId: string): Promise<IeltsSubmissionRow | null>;
 	getReviewForSubmission(userId: string, submissionId: string): Promise<IeltsReviewRow | null>;
+	createSignedAudioUrl?(objectPath: string): Promise<string | null>;
 
 	updateDraftSubmission(params: {
 		submissionId: string;
@@ -114,10 +130,14 @@ export function createSupabaseIeltsStore(supabase: SupabaseClient): IeltsStore {
 		},
 
 		async listUserReviewBands(userId) {
-			const { data } = await supabase
+			const { data, error } = await supabase
 				.from('ielts_reviews')
 				.select('submission_id, overall_band')
 				.eq('user_id', userId);
+			if (error) {
+				console.error('[ielts] listUserReviewBands failed:', error.message);
+				return [];
+			}
 			return ((data ?? []) as Array<Pick<IeltsReviewRow, 'submission_id' | 'overall_band'>>).map((r) => ({
 				submission_id: r.submission_id,
 				overall_band: Number(r.overall_band)
@@ -129,7 +149,11 @@ export function createSupabaseIeltsStore(supabase: SupabaseClient): IeltsStore {
 				.from('ielts_user_attempts')
 				.select('skill, track, overall_band, reviewed_at, difficulty_min, difficulty_max')
 				.eq('user_id', userId);
-			if (error || !data) return [];
+			if (error) {
+				console.error('[ielts] listUserAttempts failed:', error.message);
+				return [];
+			}
+			if (!data) return [];
 			return data.map((a) => ({
 				...a,
 				overall_band: Number(a.overall_band),
@@ -144,8 +168,11 @@ export function createSupabaseIeltsStore(supabase: SupabaseClient): IeltsStore {
 				.select('skill, track, stage')
 				.eq('user_id', userId)
 				.in('stage', ['submitted', 'reviewing']);
-			if (error || !data) return [];
-			return data as PendingSubmission[];
+			if (error) {
+				console.error('[ielts] listUserPending failed:', error.message);
+				return [];
+			}
+			return (data ?? []) as PendingSubmission[];
 		},
 
 		async getUserTargetBand(userId) {
@@ -154,7 +181,11 @@ export function createSupabaseIeltsStore(supabase: SupabaseClient): IeltsStore {
 				.select('target_band')
 				.eq('user_id', userId)
 				.maybeSingle();
-			if (error || !data) return null;
+			if (error) {
+				console.error('[ielts] getUserTargetBand failed:', error.message);
+				return null;
+			}
+			if (!data) return null;
 			return Number(data.target_band);
 		},
 
@@ -181,7 +212,8 @@ export function createSupabaseIeltsStore(supabase: SupabaseClient): IeltsStore {
 		},
 
 		async getExamById(examId) {
-			const { data } = await supabase.from('ielts_exams').select('*').eq('id', examId).maybeSingle();
+			const { data, error } = await supabase.from('ielts_exams').select('*').eq('id', examId).maybeSingle();
+			if (error) console.error('[ielts] getExamById failed:', error.message);
 			return (data ?? null) as IeltsExamRow | null;
 		},
 
@@ -195,11 +227,12 @@ export function createSupabaseIeltsStore(supabase: SupabaseClient): IeltsStore {
 				query = query.eq('exam_id', examId);
 			}
 			const { data, error } = await query.maybeSingle();
+			if (error) console.error('[ielts] getUserSubmissionById failed:', error.message);
 			return error || !data ? null : (data as IeltsSubmissionRow);
 		},
 
 		async getLatestDraftSubmission(userId, examId) {
-			const { data } = await supabase
+			const { data, error } = await supabase
 				.from('ielts_submissions')
 				.select('*')
 				.eq('user_id', userId)
@@ -208,16 +241,32 @@ export function createSupabaseIeltsStore(supabase: SupabaseClient): IeltsStore {
 				.order('updated_at', { ascending: false })
 				.limit(1)
 				.maybeSingle();
+			if (error) console.error('[ielts] getLatestDraftSubmission failed:', error.message);
+			return (data ?? null) as IeltsSubmissionRow | null;
+		},
+
+		async getActiveSubmission(userId, examId) {
+			const { data, error } = await supabase
+				.from('ielts_submissions')
+				.select('*')
+				.eq('user_id', userId)
+				.eq('exam_id', examId)
+				.in('stage', ['submitted', 'reviewing'])
+				.order('updated_at', { ascending: false })
+				.limit(1)
+				.maybeSingle();
+			if (error) console.error('[ielts] getActiveSubmission failed:', error.message);
 			return (data ?? null) as IeltsSubmissionRow | null;
 		},
 
 		async getReviewForSubmission(userId, submissionId) {
-			const { data } = await supabase
+			const { data, error } = await supabase
 				.from('ielts_reviews')
 				.select('*')
 				.eq('submission_id', submissionId)
 				.eq('user_id', userId)
 				.maybeSingle();
+			if (error) console.error('[ielts] getReviewForSubmission failed:', error.message);
 			if (!data) return null;
 			const row = data as IeltsReviewRow;
 			return {
@@ -225,6 +274,17 @@ export function createSupabaseIeltsStore(supabase: SupabaseClient): IeltsStore {
 				overall_band: Number(row.overall_band),
 				suggestions: Array.isArray(row.suggestions) ? row.suggestions : []
 			};
+		},
+
+		async createSignedAudioUrl(objectPath) {
+			const { data, error } = await supabase.storage
+				.from('ielts-audio')
+				.createSignedUrl(objectPath, 7200);
+			if (error) {
+				console.error('[ielts] createSignedAudioUrl failed:', error.message);
+				return null;
+			}
+			return data?.signedUrl ?? null;
 		},
 
 		async updateDraftSubmission(params) {
@@ -271,10 +331,33 @@ export function resolveExamTrack(examTrack: IeltsExamRow['track'], requested: st
 	return requested === 'general' ? 'general' : 'academic';
 }
 
+export function getValidAnswerKeys(exam: IeltsExamRow): Set<string> {
+	const keys = new Set<string>();
+	if (exam.payload.kind === 'reading') {
+		for (const p of exam.payload.passages) {
+			for (const q of p.questions) keys.add(q.id);
+		}
+	} else if (exam.payload.kind === 'listening') {
+		for (const p of exam.payload.parts) {
+			for (const q of p.questions) keys.add(q.id);
+		}
+	} else if (exam.payload.kind === 'writing') {
+		for (const t of exam.payload.tasks) keys.add(t.id);
+	}
+	return keys;
+}
+
+const STAGE_PRIORITY: Record<SubmissionStage, number> = {
+	reviewing: 4,
+	submitted: 3,
+	draft: 2,
+	reviewed: 1
+};
+
 export async function loadIeltsWorkspace(store: IeltsStore, userId: string): Promise<IeltsWorkspaceData> {
 	const [examsRes, submissionsRes, reviewBands, attempts, pending, target] = await Promise.all([
 		store.listPublishedExams(),
-		store.listUserSubmissions(userId, 30),
+		store.listUserSubmissions(userId, 100),
 		store.listUserReviewBands(userId),
 		store.listUserAttempts(userId),
 		store.listUserPending(userId),
@@ -285,6 +368,7 @@ export async function loadIeltsWorkspace(store: IeltsStore, userId: string): Pro
 		return {
 			exams: [],
 			submissions: [],
+			examStatusById: {},
 			attempts: [],
 			pending: [],
 			target: null,
@@ -297,8 +381,16 @@ export async function loadIeltsWorkspace(store: IeltsStore, userId: string): Pro
 
 	const examMap = new Map(examsRes.data.map((e) => [e.id, e]));
 	const reviewBandMap = new Map(reviewBands.map((r) => [r.submission_id, Number(r.overall_band)]));
+	const examStatusById: Record<string, ExamAttemptStatus> = {};
 
-	const submissions: SubmissionSummaryItem[] = submissionsRes.data.map((sub) => {
+	for (const sub of submissionsRes.data) {
+		const prev = examStatusById[sub.exam_id];
+		if (!prev || STAGE_PRIORITY[sub.stage] > STAGE_PRIORITY[prev.stage]) {
+			examStatusById[sub.exam_id] = { stage: sub.stage, submissionId: sub.id };
+		}
+	}
+
+	const submissions: SubmissionSummaryItem[] = submissionsRes.data.slice(0, 30).map((sub) => {
 		const exam = examMap.get(sub.exam_id);
 		return {
 			submission: sub,
@@ -311,6 +403,7 @@ export async function loadIeltsWorkspace(store: IeltsStore, userId: string): Pro
 	return {
 		exams: examsRes.data,
 		submissions,
+		examStatusById,
 		attempts,
 		pending,
 		target,
@@ -340,10 +433,29 @@ export async function loadExamSession(
 			draftSubmission = sub;
 		}
 	} else {
+		const activeSubmission = await store.getActiveSubmission(userId, exam.id);
+		if (activeSubmission) {
+			return { status: 'redirect_submission', redirectSubmissionId: activeSubmission.id };
+		}
 		draftSubmission = await store.getLatestDraftSubmission(userId, exam.id);
 	}
 
-	return { status: 'ok', exam, track, draftSubmission };
+	let resolvedExam = exam;
+	if (exam.payload.kind === 'listening' && store.createSignedAudioUrl) {
+		const parts = await Promise.all(
+			exam.payload.parts.map(async (part) => {
+				if (part.audioUrl?.startsWith('storage://ielts-audio/')) {
+					const objectPath = part.audioUrl.slice('storage://ielts-audio/'.length);
+					const signed = await store.createSignedAudioUrl!(objectPath);
+					return { ...part, audioUrl: signed ?? undefined };
+				}
+				return part;
+			})
+		);
+		resolvedExam = { ...exam, payload: { ...exam.payload, parts } };
+	}
+
+	return { status: 'ok', exam: resolvedExam, track, draftSubmission };
 }
 
 export async function persistExamSubmission(
@@ -355,16 +467,32 @@ export async function persistExamSubmission(
 		return { ok: false, status: 404, error: 'Exam not found.' };
 	}
 
+	if ((input.answersJsonRaw?.length ?? 0) > MAX_ANSWERS_JSON_BYTES) {
+		return { ok: false, status: 400, error: 'Answers payload exceeds maximum allowed size.' };
+	}
+
+	const activeSubmission = await store.getActiveSubmission(input.userId, exam.id);
+	if (activeSubmission) {
+		return {
+			ok: false,
+			status: 409,
+			error: 'An active submission for this exam is already queued or under review.'
+		};
+	}
+
 	const track = resolveExamTrack(exam.track, input.requestedTrack);
 	const elapsedNum = Number(input.elapsedSecondsRaw ?? 0);
 	const elapsedSeconds = Number.isFinite(elapsedNum) && elapsedNum >= 0 ? Math.floor(elapsedNum) : 0;
 
+	const validKeys = getValidAnswerKeys(exam);
 	const answers: Record<string, string> = {};
 	try {
 		const parsed = JSON.parse(input.answersJsonRaw || '{}');
 		if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
 			for (const [k, v] of Object.entries(parsed)) {
-				answers[String(k)] = typeof v === 'string' ? v : String(v ?? '');
+				const key = String(k);
+				if (validKeys.size > 0 && !validKeys.has(key)) continue;
+				answers[key] = typeof v === 'string' ? v : String(v ?? '');
 			}
 		}
 	} catch {
@@ -381,9 +509,17 @@ export async function persistExamSubmission(
 	const nowIso = new Date().toISOString();
 	const submittedAt = input.targetStage === 'submitted' ? nowIso : null;
 
-	if (input.submissionId) {
+	let targetSubmissionId = input.submissionId;
+	if (!targetSubmissionId) {
+		const existingDraft = await store.getLatestDraftSubmission(input.userId, exam.id);
+		if (existingDraft) {
+			targetSubmissionId = existingDraft.id;
+		}
+	}
+
+	if (targetSubmissionId) {
 		const updated = await store.updateDraftSubmission({
-			submissionId: input.submissionId,
+			submissionId: targetSubmissionId,
 			userId: input.userId,
 			answers,
 			wordCounts,

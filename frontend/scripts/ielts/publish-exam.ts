@@ -62,18 +62,23 @@ if (dryRun) {
 
 const supabase = createSupabaseAdmin();
 
-// Enforce uniqueness against existing exams
-const { data: existing, error: checkErr } = await supabase
-	.from('ielts_exams')
-	.select('id, slug, topic_fingerprint')
-	.or(`slug.eq.${bundle.slug},topic_fingerprint.eq.${bundle.topic_fingerprint}`);
+// Enforce uniqueness against existing exams (parameterized queries; no raw .or() interpolation)
+const [slugRes, fpRes] = await Promise.all([
+	supabase.from('ielts_exams').select('id, slug, topic_fingerprint').eq('slug', bundle.slug),
+	supabase
+		.from('ielts_exams')
+		.select('id, slug, topic_fingerprint')
+		.eq('topic_fingerprint', bundle.topic_fingerprint)
+]);
 
+const checkErr = slugRes.error ?? fpRes.error;
 if (checkErr) {
 	console.error('Failed to check exam uniqueness:', checkErr.message);
 	process.exit(1);
 }
 
-if (existing && existing.length > 0) {
+const existing = [...(slugRes.data ?? []), ...(fpRes.data ?? [])];
+if (existing.length > 0) {
 	console.error('Duplicate exam detected! Existing record(s):', JSON.stringify(existing, null, 2));
 	process.exit(1);
 }

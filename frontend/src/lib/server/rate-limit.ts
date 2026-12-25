@@ -6,7 +6,10 @@
  */
 type Entry = { count: number; resetAt: number };
 
+const MAX_BUCKETS = 10_000;
+const SWEEP_INTERVAL_MS = 30_000;
 const buckets = new Map<string, Entry>();
+let lastSweepAt = 0;
 
 export function isLimited(key: string, max: number, now = Date.now()): number {
 	const entry = buckets.get(key);
@@ -15,11 +18,18 @@ export function isLimited(key: string, max: number, now = Date.now()): number {
 }
 
 export function recordFailure(key: string, windowMs: number, now = Date.now()): void {
-	if (buckets.size > 5000) {
-		for (const [k, v] of buckets) if (v.resetAt <= now) buckets.delete(k);
+	if (buckets.size >= MAX_BUCKETS && now - lastSweepAt >= SWEEP_INTERVAL_MS) {
+		lastSweepAt = now;
+		for (const [k, v] of buckets) {
+			if (v.resetAt <= now) buckets.delete(k);
+		}
 	}
 	const entry = buckets.get(key);
 	if (!entry || entry.resetAt <= now) {
+		if (!entry && buckets.size >= MAX_BUCKETS) {
+			const oldestKey = buckets.keys().next().value;
+			if (oldestKey !== undefined) buckets.delete(oldestKey);
+		}
 		buckets.set(key, { count: 1, resetAt: now + windowMs });
 	} else {
 		entry.count += 1;

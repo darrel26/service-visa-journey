@@ -5,6 +5,7 @@ import {
 	loadIeltsWorkspace,
 	removeUserTargetBand,
 	saveUserTargetBand,
+	type ExamAttemptStatus,
 	type SubmissionSummaryItem
 } from '#lib/server/ielts.ts';
 
@@ -15,6 +16,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		return {
 			exams: [],
 			submissions: [] as SubmissionSummaryItem[],
+			examStatusById: {} as Record<string, ExamAttemptStatus>,
 			attempts: [],
 			pending: [],
 			target: null as number | null,

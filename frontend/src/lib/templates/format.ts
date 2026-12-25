@@ -30,8 +30,10 @@ export function pluralizeDays(count: number): string {
 }
 
 export function addDaysIso(isoDate: string, days: number): string {
+	if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return getTodayIso();
 	const [y, m, d] = isoDate.split('-').map(Number);
-	const dt = new Date(Date.UTC(y, m - 1, d + days));
+	const dt = new Date(Date.UTC(y, m - 1, d + (Number.isFinite(days) ? days : 0)));
+	if (Number.isNaN(dt.getTime())) return getTodayIso();
 	return dt.toISOString().slice(0, 10);
 }
 
@@ -48,11 +50,19 @@ export function formatShortDate(isoDate: string): string {
 }
 
 export function daysBetweenIso(fromIso: string, toIso: string): number {
-	if (!fromIso || !toIso) return 0;
+	if (
+		!fromIso ||
+		!toIso ||
+		!/^\d{4}-\d{2}-\d{2}$/.test(fromIso) ||
+		!/^\d{4}-\d{2}-\d{2}$/.test(toIso)
+	) {
+		return 0;
+	}
 	const [fy, fm, fd] = fromIso.split('-').map(Number);
 	const [ty, tm, td] = toIso.split('-').map(Number);
 	const fromMs = Date.UTC(fy, fm - 1, fd);
 	const toMs = Date.UTC(ty, tm - 1, td);
+	if (Number.isNaN(fromMs) || Number.isNaN(toMs)) return 0;
 	return Math.round((toMs - fromMs) / 86_400_000);
 }
 

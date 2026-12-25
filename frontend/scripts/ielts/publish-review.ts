@@ -145,7 +145,8 @@ const { error: stageErr } = await supabase
 		stage: 'reviewed',
 		reviewed_at: new Date().toISOString()
 	})
-	.eq('id', sub.id);
+	.eq('id', sub.id)
+	.in('stage', ['submitted', 'reviewing']);
 
 if (stageErr) {
 	console.error('Review saved, but failed to update submission stage to reviewed:', stageErr.message);

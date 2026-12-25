@@ -34,7 +34,7 @@
 	class={cn('h-2.5 w-full overflow-hidden rounded-full bg-secondary', className)}
 >
 	<div
-		class={cn('h-full rounded-full transition-all duration-500 ease-out', barColor)}
-		style="width: {pct}%"
+		class={cn('h-full w-full origin-left rounded-full transition-transform duration-500 ease-out [print-color-adjust:exact]', barColor)}
+		style="transform: scaleX({pct / 100})"
 	></div>
 </div>

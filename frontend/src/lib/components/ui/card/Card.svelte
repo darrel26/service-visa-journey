@@ -13,7 +13,7 @@
 
 <div
 	class={cn(
-		'rounded-2xl border border-border bg-card text-card-foreground',
+		'rounded-2xl border border-border bg-card text-card-foreground print:break-inside-avoid print:shadow-none',
 		padded ? 'p-5 sm:p-6' : '',
 		className
 	)}

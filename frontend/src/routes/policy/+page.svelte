@@ -314,7 +314,7 @@
 								</div>
 								<p class="mt-1 text-pretty text-xs text-muted-foreground">{source.summary}</p>
 								{#if source.contentHash.startsWith('sha256:')}
-									<p class="mt-1 font-mono text-[11px] text-muted-foreground">{source.contentHash}</p>
+									<p class="mt-1 break-all font-mono text-[11px] text-muted-foreground">{source.contentHash}</p>
 								{/if}
 							</div>
 							<div class="flex flex-col items-end gap-2">

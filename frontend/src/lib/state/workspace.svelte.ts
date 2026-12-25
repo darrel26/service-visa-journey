@@ -143,16 +143,63 @@ export function buildJourneyFromTemplate(
 	};
 }
 
+export function sanitizeExternalUrl(raw: unknown, fallback = ''): string {
+	if (typeof raw !== 'string') return fallback;
+	const trimmed = raw.trim();
+	if (!trimmed) return fallback;
+	try {
+		const parsed = new URL(trimmed);
+		if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+			return parsed.toString();
+		}
+		return fallback;
+	} catch {
+		return fallback;
+	}
+}
+
+function finiteOr(raw: unknown, fallback: number): number {
+	return typeof raw === 'number' && Number.isFinite(raw) ? raw : fallback;
+}
+
+function isoDateOr(raw: unknown, fallback: string): string {
+	return typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : fallback;
+}
+
 function normalizeJourney(raw: Partial<JourneyInstance>): JourneyInstance {
 	const template = getTemplateById(raw.templateId ?? DEFAULT_TEMPLATE_ID);
 	const base = buildJourneyFromTemplate(template, {
-		title: raw.title ?? template.shortName,
-		cycleLabel: raw.cycleLabel ?? template.cycleLabel
+		title: typeof raw.title === 'string' && raw.title.trim() ? raw.title : template.shortName,
+		cycleLabel:
+			typeof raw.cycleLabel === 'string' && raw.cycleLabel.trim()
+				? raw.cycleLabel
+				: template.cycleLabel
 	});
+
+	const rawMoney = raw.money ?? ({} as Partial<JourneyInstance['money']>);
+	const rawChecklist = Array.isArray(raw.checklist)
+		? raw.checklist
+				.filter((item): item is ChecklistItem => Boolean(item && typeof item === 'object'))
+				.map((item) => ({
+					...item,
+					sourceUrl: sanitizeExternalUrl(item.sourceUrl)
+				}))
+		: structuredClone(template.initialChecklist);
+
+	const rawMonitorPages = Array.isArray(raw.monitorPages)
+		? raw.monitorPages
+				.filter((page): page is OfficialSourcePage => Boolean(page && typeof page === 'object'))
+				.map((page) => ({
+					...page,
+					url: sanitizeExternalUrl(page.url, 'https://example.invalid')
+				}))
+		: structuredClone(template.officialSources);
 
 	return {
 		...base,
 		...raw,
+		triggerDateIso: isoDateOr(raw.triggerDateIso, base.triggerDateIso),
+		simulatedTodayIso: isoDateOr(raw.simulatedTodayIso, base.simulatedTodayIso),
 		clock: {
 			...base.clock,
 			...(raw.clock ?? {})
@@ -169,11 +216,16 @@ function normalizeJourney(raw: Partial<JourneyInstance>): JourneyInstance {
 			Array.isArray(raw.idCheck.fields)
 				? raw.idCheck
 				: structuredClone(template.idCheck),
-		checklist:
-			Array.isArray(raw.checklist) ? raw.checklist : structuredClone(template.initialChecklist),
+		checklist: rawChecklist,
 		money: {
 			...base.money,
-			...(raw.money ?? {})
+			...rawMoney,
+			fxHomePerTarget: Math.max(0.0001, finiteOr(rawMoney.fxHomePerTarget, base.money.fxHomePerTarget)),
+			currentBalance: Math.max(0, finiteOr(rawMoney.currentBalance, base.money.currentBalance)),
+			dailySavings: Math.max(0, finiteOr(rawMoney.dailySavings, base.money.dailySavings)),
+			mandatoryMin: Math.max(0, finiteOr(rawMoney.mandatoryMin, base.money.mandatoryMin)),
+			bufferTarget: Math.max(0, finiteOr(rawMoney.bufferTarget, base.money.bufferTarget)),
+			targetDateIso: isoDateOr(rawMoney.targetDateIso, base.money.targetDateIso)
 		},
 		idVerification: {
 			...base.idVerification,
@@ -183,10 +235,7 @@ function normalizeJourney(raw: Partial<JourneyInstance>): JourneyInstance {
 			...base.notifications,
 			...(raw.notifications ?? {})
 		},
-		monitorPages:
-			Array.isArray(raw.monitorPages)
-				? raw.monitorPages
-				: structuredClone(template.officialSources),
+		monitorPages: rawMonitorPages,
 		useSimulatedToday: Boolean(raw.useSimulatedToday)
 	};
 }
@@ -315,7 +364,47 @@ function loadStoreState(): MultiJourneyStoreState {
 
 class WorkspaceStore {
 	state = $state<MultiJourneyStoreState>(loadStoreState());
+	private storageKey = STORAGE_KEY_V2;
 	private persistTimer: ReturnType<typeof setTimeout> | null = null;
+
+	setUserScope(userId: string | null): void {
+		if (!browser) return;
+		const nextKey = userId ? `${STORAGE_KEY_V2}:${userId}` : STORAGE_KEY_V2;
+		if (nextKey === this.storageKey) return;
+		if (userId && !localStorage.getItem(nextKey)) {
+			const legacy = localStorage.getItem(STORAGE_KEY_V2);
+			if (legacy) {
+				try {
+					localStorage.setItem(nextKey, legacy);
+					localStorage.removeItem(STORAGE_KEY_V2);
+				} catch {
+					// Ignore quota errors during migration
+				}
+			}
+		}
+		this.storageKey = nextKey;
+		try {
+			const raw = localStorage.getItem(nextKey);
+			if (raw) {
+				const parsed = JSON.parse(raw) as Partial<MultiJourneyStoreState>;
+				if (Array.isArray(parsed.journeys)) {
+					const journeys = parsed.journeys.map((j) => normalizeJourney(j));
+					this.state = {
+						version: 2,
+						activeJourneyId:
+							parsed.activeJourneyId && journeys.some((j) => j.id === parsed.activeJourneyId)
+								? parsed.activeJourneyId
+								: (journeys[0]?.id ?? null),
+						journeys
+					};
+					return;
+				}
+			}
+		} catch {
+			// Fall back to default state
+		}
+		this.state = defaultStoreState();
+	}
 
 	constructor() {
 		if (browser) {
@@ -325,7 +414,7 @@ class WorkspaceStore {
 					this.persistTimer = null;
 				}
 				try {
-					localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(this.state));
+					localStorage.setItem(this.storageKey, JSON.stringify(this.state));
 				} catch {
 					// Ignore storage quota issues
 				}
@@ -336,14 +425,14 @@ class WorkspaceStore {
 
 			$effect.root(() => {
 				$effect(() => {
-					const serialized = JSON.stringify(this.state);
+					const snapshot = $state.snapshot(this.state);
 					if (this.persistTimer !== null) {
 						clearTimeout(this.persistTimer);
 					}
 					this.persistTimer = setTimeout(() => {
 						this.persistTimer = null;
 						try {
-							localStorage.setItem(STORAGE_KEY_V2, serialized);
+							localStorage.setItem(this.storageKey, JSON.stringify(snapshot));
 						} catch {
 							// Ignore storage quota issues
 						}

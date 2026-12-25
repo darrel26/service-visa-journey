@@ -31,8 +31,8 @@
 	--destructive-foreground: #ffffff;
 
 	--border: #e5e2d9;
-	--border-strong: #d4cfc3;
-	--input: #d4cfc3;
+	--border-strong: #c2bbb0;
+	--input: #8c857b;
 	--ring: #0f766e;
 
 	--sidebar: #ffffff;
@@ -67,10 +67,11 @@
 	--font-sans: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 	--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-	--radius-sm: calc(var(--radius) - 6px);
-	--radius-md: calc(var(--radius) - 4px);
-	--radius-lg: var(--radius);
-	--radius-xl: calc(var(--radius) + 4px);
+	--radius-sm: 10px;
+	--radius-md: 12px;
+	--radius-lg: 12px;
+	--radius-xl: 12px;
+	--radius-2xl: 16px;
 
 	/* shadcn tokens */
 	--color-background: var(--background);
@@ -157,10 +158,24 @@
 		caret-color: var(--primary);
 	}
 
+	html {
+		scrollbar-width: thin;
+		scrollbar-color: #d6d2c7 var(--background);
+	}
+
 	input::placeholder,
 	textarea::placeholder {
 		color: var(--muted-foreground);
-		opacity: 0.78;
+		opacity: 1;
+	}
+
+	/* Prevent iOS Safari auto-zoom on form control focus */
+	@media (max-width: 639px) {
+		input,
+		select,
+		textarea {
+			font-size: 1rem;
+		}
 	}
 
 	a {
@@ -231,12 +246,25 @@
 	animation: tour-pulse 2.2s var(--ease-out-expo) infinite;
 }
 
+@keyframes reduced-busy {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.45;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
 	}
 
-	.animate-spin,
+	.animate-spin {
+		animation: reduced-busy 1.6s ease-in-out infinite !important;
+	}
+
 	.tour-spotlight-ring {
 		animation: none !important;
 	}
@@ -245,5 +273,16 @@
 	*::before,
 	*::after {
 		transition-duration: 120ms !important;
+	}
+}
+
+@media print {
+	:root {
+		--background: #ffffff;
+	}
+
+	body {
+		background: #ffffff !important;
+		color: #1c1917 !important;
 	}
 }

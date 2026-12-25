@@ -1,5 +1,5 @@
 import type { AttemptRow } from './prediction';
-import type { ErrorCause, IeltsExamRow, IeltsSkill, ReviewItemFeedback } from './types';
+import type { ErrorCause, IeltsExamRow, IeltsSkill, IeltsTrack, ReviewItemFeedback } from './types';
 
 export interface SkillTrend {
 	skill: IeltsSkill;
@@ -27,8 +27,12 @@ const SKILLS: readonly IeltsSkill[] = ['reading', 'writing', 'listening'];
 
 /**
  * Computes per-skill band trajectories ordered oldest -> newest.
+ * When `track` is provided, Reading and Writing are scoped to that track while Listening is shared.
  */
-export function computeSkillTrends(attempts: AttemptRow[]): Record<IeltsSkill, SkillTrend | null> {
+export function computeSkillTrends(
+	attempts: AttemptRow[],
+	track?: IeltsTrack
+): Record<IeltsSkill, SkillTrend | null> {
 	const result: Record<IeltsSkill, SkillTrend | null> = {
 		reading: null,
 		writing: null,
@@ -37,7 +41,11 @@ export function computeSkillTrends(attempts: AttemptRow[]): Record<IeltsSkill, S
 
 	for (const skill of SKILLS) {
 		const filtered = attempts
-			.filter((a) => a.skill === skill)
+			.filter((a) => {
+				if (a.skill !== skill) return false;
+				if (track && skill !== 'listening' && a.track !== track) return false;
+				return true;
+			})
 			.sort((a, b) => new Date(a.reviewed_at).getTime() - new Date(b.reviewed_at).getTime());
 
 		if (filtered.length === 0) continue;
@@ -105,12 +113,17 @@ export function recommendNextExam(params: {
 	exams: IeltsExamRow[];
 	takenExamIds: Set<string>;
 	attempts: AttemptRow[];
+	track?: IeltsTrack;
 	targetBand?: number | null;
 }): NextExamRecommendation | null {
-	const untaken = params.exams.filter((e) => e.is_published && !params.takenExamIds.has(e.id));
+	const untaken = params.exams.filter((e) => {
+		if (!e.is_published || params.takenExamIds.has(e.id)) return false;
+		if (params.track && e.track !== 'shared' && e.track !== params.track) return false;
+		return true;
+	});
 	if (untaken.length === 0) return null;
 
-	const trends = computeSkillTrends(params.attempts);
+	const trends = computeSkillTrends(params.attempts, params.track);
 	const referenceTarget = params.targetBand ?? 7.0;
 
 	// Pick skill with available untaken exams that has the lowest latest band (or unattempted skill if all attempted are above target)

@@ -1,3 +1,4 @@
+import { dev } from '$app/env';
 import { createServerClient } from '@supabase/ssr';
 import { json, redirect } from '@sveltejs/kit';
 import { sequence, type Handle } from '@sveltejs/kit/hooks';
@@ -31,7 +32,7 @@ const supabaseHandle: Handle = async ({ event, resolve }) => {
 						path: '/',
 						httpOnly: true,
 						sameSite: 'lax',
-						secure: event.url.protocol === 'https:'
+						secure: event.url.protocol === 'https:' || !dev
 					});
 				});
 			}
@@ -95,4 +96,12 @@ const authGuardHandle: Handle = async ({ event, resolve }) => {
 	return resolve(event);
 };
 
-export const handle: Handle = sequence(supabaseHandle, authGuardHandle);
+const securityHeadersHandle: Handle = async ({ event, resolve }) => {
+	const response = await resolve(event);
+	response.headers.set('X-Frame-Options', 'DENY');
+	response.headers.set('X-Content-Type-Options', 'nosniff');
+	response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+	return response;
+};
+
+export const handle: Handle = sequence(securityHeadersHandle, supabaseHandle, authGuardHandle);

@@ -11,6 +11,9 @@ frontend:
   env:
     APP_ENV: production
     PORT: "3000"
+    ORIGIN: "https://visa.luminoid.duckdns.org"
+    ADDRESS_HEADER: "x-forwarded-for"
+    XFF_DEPTH: "1"
   resources:
     requests:
       cpu: 25m

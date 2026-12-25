@@ -32,7 +32,7 @@
 {#if items.length > 0}
 	<nav
 		aria-label="Question navigator"
-		class="sticky bottom-0 z-20 border-t border-border bg-card/95 backdrop-blur-sm"
+		class="sticky bottom-0 z-20 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm print:hidden"
 	>
 		<div class="mx-auto max-w-[1440px] px-4 py-2 sm:px-6">
 			<div class="flex items-center justify-between gap-3">
@@ -55,7 +55,7 @@
 					type="button"
 					onclick={() => (mobileExpanded = !mobileExpanded)}
 					aria-expanded={mobileExpanded}
-					class="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground sm:hidden"
+					class="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground sm:hidden [@media(max-height:520px)]:inline-flex"
 				>
 					Questions
 					{#if mobileExpanded}
@@ -67,7 +67,9 @@
 			</div>
 
 			<div
-				class="mt-2 flex-wrap gap-1.5 {mobileExpanded ? 'flex' : 'hidden sm:flex'}"
+				class="mt-2 max-h-[38dvh] flex-wrap gap-1.5 overflow-y-auto overscroll-contain {mobileExpanded
+					? 'flex'
+					: 'hidden sm:flex [@media(max-height:520px)]:hidden'}"
 			>
 				{#each items as item (item.id)}
 					{@const isAnswered = (answers[item.id] ?? '').trim().length > 0}
@@ -81,7 +83,7 @@
 						}}
 						aria-label={`Question ${item.number}${isAnswered ? ', answered' : ', unanswered'}${isFlagged ? ', flagged' : ''}`}
 						aria-current={isCurrent ? 'step' : undefined}
-						class="tabular relative inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 font-mono text-xs font-semibold transition {isCurrent
+						class="tabular relative inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 font-mono text-xs font-semibold transition [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 {isCurrent
 							? 'border-primary bg-primary text-primary-foreground'
 							: isAnswered
 								? 'border-ok-border bg-ok-tint text-ok-ink'

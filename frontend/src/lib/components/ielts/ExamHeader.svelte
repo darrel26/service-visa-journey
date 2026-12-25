@@ -9,10 +9,13 @@
 		remainingLabel,
 		isLowTime = false,
 		timerPaused = false,
+		allowOvertime = false,
+		timerAnnouncement = '',
 		saveStatusText = '',
 		notesOpen = false,
 		saving = false,
 		onTogglePause,
+		onToggleOvertime,
 		onToggleNotes,
 		onSaveDraft,
 		onSubmitClick
@@ -24,18 +27,21 @@
 		remainingLabel: string;
 		isLowTime?: boolean;
 		timerPaused?: boolean;
+		allowOvertime?: boolean;
+		timerAnnouncement?: string;
 		saveStatusText?: string;
 		notesOpen?: boolean;
 		saving?: boolean;
 		onTogglePause: () => void;
+		onToggleOvertime?: () => void;
 		onToggleNotes: () => void;
 		onSaveDraft: () => void;
 		onSubmitClick: () => void;
 	} = $props();
 </script>
 
-<header class="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-sm">
-	<div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
+<header class="sticky top-0 z-30 border-b border-border bg-card/95 pt-[env(safe-area-inset-top)] backdrop-blur-sm print:hidden">
+	<div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6 [@media(max-height:520px)]:py-1">
 		<div class="flex min-w-0 items-center gap-3">
 			<a
 				href="/ielts"
@@ -60,15 +66,33 @@
 			</div>
 		</div>
 
-		<div class="flex items-center gap-2">
+		<div class="flex flex-wrap items-center gap-2">
+			{#if timerAnnouncement}
+				<span role="status" aria-live="polite" class="sr-only">{timerAnnouncement}</span>
+			{/if}
+
 			{#if saveStatusText}
 				<span
 					role="status"
 					aria-live="polite"
-					class="hidden text-xs text-muted-foreground md:inline"
+					class="sr-only text-xs text-muted-foreground md:not-sr-only md:inline"
 				>
 					{saveStatusText}
 				</span>
+			{/if}
+
+			{#if onToggleOvertime}
+				<button
+					type="button"
+					onclick={onToggleOvertime}
+					aria-pressed={allowOvertime}
+					title="Allow editing past 00:00 instead of auto-submitting"
+					class="hidden min-h-11 items-center rounded-xl border px-2.5 text-xs font-semibold transition sm:inline-flex {allowOvertime
+						? 'border-primary bg-accent text-accent-foreground'
+						: 'border-border bg-background text-muted-foreground hover:bg-secondary hover:text-foreground'}"
+				>
+					{allowOvertime ? 'Untimed' : 'Timed'}
+				</button>
 			{/if}
 
 			<div
@@ -109,6 +133,7 @@
 				type="button"
 				disabled={saving}
 				onclick={onSaveDraft}
+				aria-label={saving ? 'Saving draft' : 'Save draft'}
 				class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border-strong bg-background px-3 text-xs font-semibold text-foreground hover:bg-secondary disabled:opacity-60"
 			>
 				<Save size={14} />
