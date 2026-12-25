@@ -26,7 +26,7 @@ $EDITOR frontend/.env.local      # PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHA
 make migrate-up                  # apply migrations to a local Supabase (supabase start), TARGET=remote for the cloud project
 make dev                         # http://localhost:3000
 make verify                      # deploy-check + lint + test + build
-(cd frontend && bun test)        # unit tests for src/lib/ielts (not part of make test or CI yet)
+make test                        # unit & server tests (`bun test` in frontend/)
 ```
 
 `make help` lists every target. Production setup: [docs/production.md](docs/production.md).

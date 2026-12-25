@@ -1,0 +1,29 @@
+# Helm values for service-template/deploy/chart/ (rendered via ArgoCD or `helm template`).
+# Replace `host` with your actual domain (e.g. visa.<your-name>.duckdns.org) before syncing.
+serviceName: service-visa-journey
+
+frontend:
+  replicas: 1
+  image:
+    repository: ghcr.io/darrel26/service-visa-journey-frontend
+    tag: latest
+  envSecretName: service-visa-journey-frontend-secrets
+  env:
+    APP_ENV: production
+    PORT: "3000"
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 400m
+      memory: 256Mi
+
+backend:
+  enabled: false
+
+ingress:
+  enabled: true
+  host: visa.luminoid.duckdns.org
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatDifficulty } from '#lib/ielts/difficulty.ts';
+	import { formatDifficulty } from '#lib/ielts/validation.ts';
 	import BandPredictionPanel from '#lib/components/BandPredictionPanel.svelte';
 	import { computePrediction } from '#lib/ielts/prediction.ts';
 	import { workspace } from '#lib/state/workspace.svelte.ts';

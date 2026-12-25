@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { parseTargetBand, validateDifficulty, validatePublishExamBundle } from './validation';
+import { formatDifficulty, parseTargetBand, validateDifficulty, validatePublishExamBundle } from './validation';
 
 const baseBundle = () => ({
 	slug: 'a-valid-slug',
@@ -70,5 +70,13 @@ describe('parseTargetBand', () => {
 		for (const bad of ['', '  ', 'abc', '6.3', '3.5', '9.5']) {
 			expect('error' in parseTargetBand(bad)).toBe(true);
 		}
+	});
+});
+
+describe('formatDifficulty', () => {
+	test('formats a range, single band, or null', () => {
+		expect(formatDifficulty(5.5, 6.5)).toBe('Band 5.5-6.5');
+		expect(formatDifficulty(6, 6)).toBe('Band 6.0');
+		expect(formatDifficulty(undefined, null)).toBeNull();
 	});
 });

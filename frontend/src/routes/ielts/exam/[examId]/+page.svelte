@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/env';
 	import { onDestroy } from 'svelte';
-	import { formatDifficulty } from '#lib/ielts/difficulty.ts';
+	import { formatDifficulty } from '#lib/ielts/validation.ts';
 	import { countWords } from '#lib/ielts/validation.ts';
 	import type { IeltsQuestion, ListeningPart } from '#lib/ielts/types.ts';
 	import {

@@ -33,6 +33,13 @@ export function isValidBandScore(value: unknown): value is number {
 export const MIN_DIFFICULTY_BAND = 4.0;
 export const MAX_DIFFICULTY_BAND = 9.0;
 
+/** Formats a difficulty range for display, e.g. "Band 5.5-6.5" or "Band 6.0" when min equals max. */
+export function formatDifficulty(min: number | null | undefined, max: number | null | undefined): string | null {
+	if (typeof min !== 'number' || typeof max !== 'number') return null;
+	const f = (n: number) => n.toFixed(1);
+	return min === max ? `Band ${f(min)}` : `Band ${f(min)}-${f(max)}`;
+}
+
 /** Returns an error message, or null when `value` is a valid { min, max } band range in 0.5 steps. */
 export function validateDifficulty(value: unknown): string | null {
 	if (!value || typeof value !== 'object') {

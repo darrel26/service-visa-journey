@@ -3,7 +3,7 @@ import { json, redirect } from '@sveltejs/kit';
 import { sequence, type Handle } from '@sveltejs/kit/hooks';
 import { getPublicSupabaseConfig, sanitizeRedirectTarget } from '#lib/supabase/config.ts';
 
-const PUBLIC_PATHS = ['/healthz', '/login', '/auth/callback', '/auth/logout'];
+const PUBLIC_PATHS = ['/healthz', '/readyz', '/login', '/auth/callback', '/auth/logout'];
 
 function isPublicPath(pathname: string): boolean {
 	return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -64,8 +64,8 @@ const supabaseHandle: Handle = async ({ event, resolve }) => {
 const authGuardHandle: Handle = async ({ event, resolve }) => {
 	const { pathname, search } = event.url;
 
-	// Never block /healthz or auth endpoints
-	if (pathname === '/healthz') {
+	// Never block /healthz or /readyz probe endpoints
+	if (pathname === '/healthz' || pathname === '/readyz') {
 		return resolve(event);
 	}
 
