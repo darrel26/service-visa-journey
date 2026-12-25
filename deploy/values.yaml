@@ -6,7 +6,7 @@ frontend:
   replicas: 1
   image:
     repository: ghcr.io/darrel26/service-visa-journey-frontend
-    tag: d707bd4271be
+    tag: 73ee3f4da502
   envSecretName: service-visa-journey-frontend-secrets
   env:
     APP_ENV: production
