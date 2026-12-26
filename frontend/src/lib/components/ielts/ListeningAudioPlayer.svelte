@@ -43,7 +43,7 @@
 				return;
 			}
 			const seg = segments[index++];
-			const utter = new SpeechSynthesisUtterance(`${seg.speaker}: ${seg.text}`);
+			const utter = new SpeechSynthesisUtterance(seg.text);
 			utter.lang = seg.accent ?? 'en-GB';
 			utter.rate = 0.96;
 			utter.onend = () => speakNext();
