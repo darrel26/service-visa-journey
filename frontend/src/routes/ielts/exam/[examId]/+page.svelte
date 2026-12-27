@@ -3,6 +3,7 @@
 	import { deserialize } from '$app/forms';
 	import { onMount, untrack } from 'svelte';
 	import { countWords, formatDifficulty } from '#lib/ielts/validation.ts';
+	import { getDetectedStructureLabel } from '#lib/ielts/writing-structures.ts';
 	import ExamHeader from '#lib/components/ielts/ExamHeader.svelte';
 	import QuestionNavigator, { type NavQuestionItem } from '#lib/components/ielts/QuestionNavigator.svelte';
 	import PassagePane, { type HighlightRange } from '#lib/components/ielts/PassagePane.svelte';
@@ -30,7 +31,7 @@
 	let highlightsByPassage = $state<Record<string, HighlightRange[]>>({});
 	let notes = $state('');
 	let notesOpen = $state(false);
-	let structureOpen = $state<Record<string, boolean>>({});
+	let structureOpen = $state<Record<string, boolean>>({ task1: true });
 
 	let activeReadingTab = $state(0);
 	let activeListeningPart = $state(0);
@@ -440,12 +441,14 @@
 											...structureOpen,
 											[task.id]: !structureOpen[task.id]
 										})}
-									class="spring-press inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition {structureOpen[task.id]
+									class="spring-press inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition sm:min-h-9 sm:py-1 {structureOpen[task.id]
 										? 'border-primary bg-primary text-primary-foreground'
 										: 'border-border bg-background text-primary hover:bg-accent'}"
 								>
-									<Lightbulb size={14} strokeWidth={2} />
-									{structureOpen[task.id] ? 'Hide structure' : 'Structure suggestion'}
+									<Lightbulb size={14} strokeWidth={2} aria-hidden="true" />
+									{structureOpen[task.id]
+										? 'Hide structure'
+										: `Structure: ${getDetectedStructureLabel(task, data.track)}`}
 								</button>
 								<span
 									class="tabular rounded-full px-3 py-1 font-mono text-xs font-semibold {words >= task.minWords
@@ -478,9 +481,7 @@
 							</ul>
 						{/if}
 
-						{#if structureOpen[task.id]}
-							<WritingStructureGuide {task} track={data.track} />
-						{/if}
+						<WritingStructureGuide {task} track={data.track} open={Boolean(structureOpen[task.id])} />
 
 						<textarea
 							aria-label={task.title}

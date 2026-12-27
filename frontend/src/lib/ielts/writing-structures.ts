@@ -387,6 +387,15 @@ export function getWritingStructuresForTask(
 	return isLetterTask ? GENERAL_TASK1_STRUCTURES : ACADEMIC_TASK1_STRUCTURES;
 }
 
+export function getDetectedStructureLabel(
+	task: Pick<WritingTaskPrompt, 'id' | 'prompt' | 'visual' | 'bulletPoints' | 'structureSuggestion'>,
+	track: IeltsTrack
+): string {
+	const structures = getWritingStructuresForTask(task, track);
+	const themeId = detectWritingTheme(task, track);
+	return structures.find((g) => g.id === themeId)?.shortLabel ?? structures[0].shortLabel;
+}
+
 export function detectWritingTheme(
 	task: Pick<WritingTaskPrompt, 'id' | 'prompt' | 'visual' | 'bulletPoints' | 'structureSuggestion'>,
 	track: IeltsTrack
