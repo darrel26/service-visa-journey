@@ -18,7 +18,7 @@ Local-only, 100% offline multi-accent Listening audio renderer.
   --engine piper    Manifest-only fallback for Piper ONNX voices.
   --manifest-only   Writes manifest.json without running TTS synthesis.
   --dry-run         Prints the speaker-to-voice synthesis manifest without invoking TTS or uploading.
-  --upload          Uploads stitched 64kbps mono MP3s to Supabase Storage bucket 'ielts-audio' and writes audioUrl into the bundle.`);
+  --upload          Uploads stitched 160kbps 44.1kHz mono MP3s to Supabase Storage bucket 'ielts-audio' and writes audioUrl into the bundle.`);
 	process.exit(0);
 }
 
@@ -160,7 +160,7 @@ if (dryRun) {
 				dryRun: true,
 				slug: bundle.slug,
 				default_engine: engine,
-				ffmpeg_target: '64k mono MP3 (450ms turn silence, EBU R128 loudnorm)',
+				ffmpeg_target: '160k 44.1kHz mono MP3 (Hann-faded turns, speech mastering, 2-pass linear EBU R128 loudnorm)',
 				parts: manifest.map((p) => ({
 					...p,
 					turns: p.turns.map(({ text: _t, ...rest }) => rest)
