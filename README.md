@@ -33,4 +33,27 @@ make test                        # unit & server tests (`bun test` in frontend/)
 
 ## IELTS owner CLIs
 
-Run from `frontend/` with `bun run scripts/ielts/<name>.ts`: `list-exams`, `check-fidelity`, `publish-exam`, `scan-submissions`, `claim-submission`, `publish-review`, `reset-submission`. They need `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `frontend/.env.local` (secret; never commit or deploy). Workflows live in the skills under `.agents/skills/`.
+Run from `frontend/` with `bun run scripts/ielts/<name>.ts`: `list-exams`, `check-fidelity`, `publish-exam`, `scan-submissions`, `claim-submission`, `publish-review`, `reset-submission`. They need `SUPABASE_URL` (or `PUBLIC_SUPABASE_URL`) and `SUPABASE_SECRET_KEY` in `frontend/.env.local` (secret; never commit or deploy). Workflows live in the skills under `.agents/skills/`.
+
+### Reviewing submitted IELTS attempts
+
+Use the `ielts-submission-reviewer` skill (`.agents/skills/ielts-submission-reviewer/SKILL.md`) to grade pending `submitted` attempts and publish structured feedback.
+
+1. **Prerequisites**: Ensure `SUPABASE_URL` (or `PUBLIC_SUPABASE_URL`) and `SUPABASE_SECRET_KEY` are set in `frontend/.env.local`.
+2. **Run with your agent** (recommended): From this repo, ask the agent to process pending submissions, for example:
+   - `"Review pending IELTS submissions"`
+   - `"Grade pending IELTS Writing submissions"`
+   The agent scans the queue (reclaiming any claims stuck in `reviewing` > 30 min), claims one submission at a time, loads the matching local rubric (`references/objective-grading.md` or `references/writing-rubric.md`), validates with `--dry-run`, and publishes to Supabase.
+3. **Manual CLI commands** (from `frontend/`):
+   ```bash
+   mkdir -p scratch/ielts
+   bun run scripts/ielts/scan-submissions.ts --stale-minutes 30 --reclaim-stale   # optional: --skill reading|writing|listening
+   bun run scripts/ielts/claim-submission.ts <id> --out scratch/ielts/<id>.bundle.json
+   # write scratch/ielts/<id>.review.json
+   bun run scripts/ielts/publish-review.ts scratch/ielts/<id>.review.json --dry-run
+   bun run scripts/ielts/publish-review.ts scratch/ielts/<id>.review.json
+   ```
+   If grading is aborted after claiming, release the row back to `submitted`:
+   ```bash
+   bun run scripts/ielts/reset-submission.ts <id>
+   ```

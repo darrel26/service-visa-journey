@@ -111,4 +111,55 @@ describe('writing profile', () => {
 		expect(r.ok).toBe(false);
 		expect(r.errors.length).toBe(2);
 	});
+	test('validates structureSuggestion theme and steps when provided', () => {
+		const validSteps = [
+			{ label: 'Salutation', detail: 'Dear Mr Patel,' },
+			{ label: 'Opening', detail: 'State why you are writing.' },
+			{ label: 'Body paragraphs', detail: 'One paragraph per bullet.' }
+		];
+		const okRes = checkFidelity(
+			{
+				skill: 'writing',
+				track: 'general',
+				payload: {
+					kind: 'writing',
+					instructions: '',
+					tasks: [
+						task('task1', 150, {
+							bulletPoints: ['a', 'b', 'c'],
+							structureSuggestion: { theme: 'letter_semi_formal', steps: validSteps }
+						}),
+						task('task2', 250, {
+							structureSuggestion: { theme: 'essay_opinion', steps: validSteps }
+						})
+					]
+				}
+			},
+			wprofile
+		);
+		expect(okRes.ok).toBe(true);
+		expect(okRes.warnings).toEqual([]);
+
+		const badRes = checkFidelity(
+			{
+				skill: 'writing',
+				track: 'general',
+				payload: {
+					kind: 'writing',
+					instructions: '',
+					tasks: [
+						task('task1', 150, {
+							bulletPoints: ['a', 'b', 'c'],
+							structureSuggestion: { theme: 'academic_data', steps: [] }
+						}),
+						task('task2', 250)
+					]
+				}
+			},
+			wprofile
+		);
+		expect(badRes.ok).toBe(false);
+		expect(badRes.errors.some((e) => e.includes('task1.structureSuggestion.theme'))).toBe(true);
+		expect(badRes.errors.some((e) => e.includes('task1.structureSuggestion.steps'))).toBe(true);
+	});
 });

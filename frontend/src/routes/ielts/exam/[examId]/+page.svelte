@@ -8,7 +8,9 @@
 	import PassagePane, { type HighlightRange } from '#lib/components/ielts/PassagePane.svelte';
 	import QuestionRenderer from '#lib/components/ielts/QuestionRenderer.svelte';
 	import NotesDrawer from '#lib/components/ielts/NotesDrawer.svelte';
+	import { Lightbulb } from '@lucide/svelte';
 	import ListeningAudioPlayer from '#lib/components/ielts/ListeningAudioPlayer.svelte';
+	import WritingStructureGuide from '#lib/components/ielts/WritingStructureGuide.svelte';
 	import WritingVisual from '#lib/components/ielts/WritingVisual.svelte';
 
 	let { data, form } = $props();
@@ -28,6 +30,7 @@
 	let highlightsByPassage = $state<Record<string, HighlightRange[]>>({});
 	let notes = $state('');
 	let notesOpen = $state(false);
+	let structureOpen = $state<Record<string, boolean>>({});
 
 	let activeReadingTab = $state(0);
 	let activeListeningPart = $state(0);
@@ -427,13 +430,31 @@
 									Recommended {task.recommendedMinutes} min · Minimum {task.minWords} words · {task.weightNote}
 								</p>
 							</div>
-							<span
-								class="tabular rounded-full px-3 py-1 font-mono text-xs font-semibold {words >= task.minWords
-									? 'bg-ok-tint text-ok-ink'
-									: 'bg-warn-tint text-warn-ink'}"
-							>
-								{words} / {task.minWords} words
-							</span>
+							<div class="flex flex-wrap items-center gap-2">
+								<button
+									type="button"
+									aria-expanded={Boolean(structureOpen[task.id])}
+									aria-controls="writing-structure-{task.id}"
+									onclick={() =>
+										(structureOpen = {
+											...structureOpen,
+											[task.id]: !structureOpen[task.id]
+										})}
+									class="spring-press inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition {structureOpen[task.id]
+										? 'border-primary bg-primary text-primary-foreground'
+										: 'border-border bg-background text-primary hover:bg-accent'}"
+								>
+									<Lightbulb size={14} strokeWidth={2} />
+									{structureOpen[task.id] ? 'Hide structure' : 'Structure suggestion'}
+								</button>
+								<span
+									class="tabular rounded-full px-3 py-1 font-mono text-xs font-semibold {words >= task.minWords
+										? 'bg-ok-tint text-ok-ink'
+										: 'bg-warn-tint text-warn-ink'}"
+								>
+									{words} / {task.minWords} words
+								</span>
+							</div>
 						</div>
 
 						<p class="mt-4 max-w-[75ch] whitespace-pre-line text-sm leading-relaxed text-foreground">
@@ -455,6 +476,10 @@
 									<li>{bp}</li>
 								{/each}
 							</ul>
+						{/if}
+
+						{#if structureOpen[task.id]}
+							<WritingStructureGuide {task} track={data.track} />
 						{/if}
 
 						<textarea

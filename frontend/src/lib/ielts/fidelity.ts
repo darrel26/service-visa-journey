@@ -1,4 +1,5 @@
-import type { IeltsExamPayload, QuestionKind } from './types';
+import type { IeltsExamPayload, IeltsTrack, QuestionKind } from './types';
+import { getWritingStructuresForTask } from './writing-structures';
 
 export interface Range {
 	min: number;
@@ -159,6 +160,33 @@ export function checkFidelity(
 			errors.push(`task1 needs exactly ${st.writing.task1_bullet_points} bullet points`);
 		}
 		if (!t1.antiTemplateReminder || !t2.antiTemplateReminder) errors.push('both tasks need antiTemplateReminder');
+		const track: IeltsTrack = bundle.track === 'general' ? 'general' : 'academic';
+		for (const t of payload.tasks) {
+			if (!t.structureSuggestion) {
+				warnings.push(`${t.id} has no structureSuggestion; UI will fall back to heuristic theme detection`);
+				continue;
+			}
+			const allowedThemes = getWritingStructuresForTask(t, track).map((g) => g.id);
+			if (!allowedThemes.includes(t.structureSuggestion.theme)) {
+				errors.push(
+					`${t.id}.structureSuggestion.theme "${t.structureSuggestion.theme}" is not valid for ${track} ${t.id} (expected: ${allowedThemes.join(', ')})`
+				);
+			}
+			const validSteps =
+				Array.isArray(t.structureSuggestion.steps) &&
+				t.structureSuggestion.steps.length >= 3 &&
+				t.structureSuggestion.steps.every(
+					(s) =>
+						s &&
+						typeof s.label === 'string' &&
+						s.label.trim().length > 0 &&
+						typeof s.detail === 'string' &&
+						s.detail.trim().length > 0
+				);
+			if (!validSteps) {
+				errors.push(`${t.id}.structureSuggestion.steps must include at least 3 non-empty { label, detail } items`);
+			}
+		}
 	} else {
 		warnings.push('profile has no writing structure to check');
 	}

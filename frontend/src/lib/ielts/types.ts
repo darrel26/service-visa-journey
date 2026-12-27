@@ -73,6 +73,32 @@ export interface WritingVisualSpec {
 	landmarks?: Array<{ label: string; x: number; y: number; period?: string }>;
 }
 
+export type WritingThemeId =
+	| 'letter_formal'
+	| 'letter_semi_formal'
+	| 'letter_informal'
+	| 'academic_data'
+	| 'academic_process'
+	| 'academic_map'
+	| 'essay_opinion'
+	| 'essay_discussion'
+	| 'essay_advantages'
+	| 'essay_problem_solution'
+	| 'essay_two_part';
+
+export interface WritingStructureStep {
+	label: string;
+	detail: string;
+}
+
+export interface WritingTaskStructureSuggestion {
+	theme: WritingThemeId;
+	heading?: string;
+	overview?: string;
+	steps: WritingStructureStep[];
+	checkNote?: string;
+}
+
 export interface WritingTaskPrompt {
 	id: 'task1' | 'task2';
 	title: string;
@@ -84,6 +110,7 @@ export interface WritingTaskPrompt {
 	visualDataSummary?: string;
 	bulletPoints?: string[];
 	antiTemplateReminder?: string;
+	structureSuggestion?: WritingTaskStructureSuggestion;
 }
 
 export interface WritingExamPayload {
