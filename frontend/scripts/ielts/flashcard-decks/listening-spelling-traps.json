@@ -1,0 +1,68 @@
+{
+  "slug": "listening-spelling-traps",
+  "title": "Listening spelling traps",
+  "track": "both",
+  "description": "Words that are often misspelled in Listening answers. Spelling must be correct.",
+  "cards": [
+    {
+      "position": 0,
+      "front": "accommodation",
+      "back": "Double c, double m. Common in Section 1 forms."
+    },
+    {
+      "position": 1,
+      "front": "necessary",
+      "back": "One c, two s."
+    },
+    {
+      "position": 2,
+      "front": "separate",
+      "back": "Ends in -ate, with 'par' in the middle."
+    },
+    {
+      "position": 3,
+      "front": "environment",
+      "back": "Contains 'iron'."
+    },
+    {
+      "position": 4,
+      "front": "government",
+      "back": "Contains 'n' before 'm'."
+    },
+    {
+      "position": 5,
+      "front": "February",
+      "back": "Contains 'ru' before 'ary'."
+    },
+    {
+      "position": 6,
+      "front": "Wednesday",
+      "back": "Pronounced 'Wenzday'; spelled with 'd' after 'Wen'."
+    },
+    {
+      "position": 7,
+      "front": "library",
+      "back": "Contains 'br' then 'ar'."
+    },
+    {
+      "position": 8,
+      "front": "receipt",
+      "back": "'i' before 'e' after c; silent p."
+    },
+    {
+      "position": 9,
+      "front": "restaurant",
+      "back": "Contains 'au'."
+    },
+    {
+      "position": 10,
+      "front": "address",
+      "back": "Double d, double s."
+    },
+    {
+      "position": 11,
+      "front": "committee",
+      "back": "Double m, double t, double e."
+    }
+  ]
+}

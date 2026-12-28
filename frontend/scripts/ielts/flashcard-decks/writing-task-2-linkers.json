@@ -1,0 +1,66 @@
+{
+  "slug": "writing-task-2-linkers",
+  "title": "Writing Task 2 linkers",
+  "track": "both",
+  "description": "Linking phrases for clear essay structure. Use them sparingly and naturally.",
+  "cards": [
+    {
+      "position": 0,
+      "front": "Contrast: although / whereas",
+      "back": "Introduce an opposing idea within one sentence",
+      "example": "Although cars are convenient, they cause congestion."
+    },
+    {
+      "position": 1,
+      "front": "Addition: moreover / in addition",
+      "back": "Add a further supporting point",
+      "example": "In addition, public transport reduces emissions."
+    },
+    {
+      "position": 2,
+      "front": "Cause: because of / due to",
+      "back": "Explain the reason for something (followed by a noun)",
+      "example": "Delays occurred due to heavy traffic."
+    },
+    {
+      "position": 3,
+      "front": "Result: as a result / consequently",
+      "back": "Show the effect of a previous point",
+      "example": "Consequently, fewer people drive to work."
+    },
+    {
+      "position": 4,
+      "front": "Example: for instance / such as",
+      "back": "Introduce a specific example",
+      "example": "Cities such as Singapore limit car ownership."
+    },
+    {
+      "position": 5,
+      "front": "Concession: admittedly / it is true that",
+      "back": "Accept a point before arguing against it",
+      "example": "Admittedly, cycling is slower, but it is cheaper."
+    },
+    {
+      "position": 6,
+      "front": "Opinion: In my view / I firmly believe",
+      "back": "State your position clearly in the introduction or conclusion"
+    },
+    {
+      "position": 7,
+      "front": "Conclusion: In conclusion / To sum up",
+      "back": "Signal the final paragraph and restate your position"
+    },
+    {
+      "position": 8,
+      "front": "Emphasis: in particular / notably",
+      "back": "Highlight the most important point",
+      "example": "Young people in particular benefit from the scheme."
+    },
+    {
+      "position": 9,
+      "front": "Comparison: similarly / likewise",
+      "back": "Show that two ideas are alike",
+      "example": "Similarly, rural areas lack reliable internet."
+    }
+  ]
+}

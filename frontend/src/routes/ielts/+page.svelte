@@ -158,6 +158,12 @@
 
 		<!-- Academic / General Training Toggle -->
 		<div class="flex flex-col items-start gap-1.5 sm:items-end">
+			<a
+				href={`/ielts/flashcards?track=${selectedTrack}`}
+				class="text-xs font-semibold text-primary hover:underline"
+			>
+				Flashcards
+			</a>
 			<div
 				role="group"
 				aria-label="IELTS test track"

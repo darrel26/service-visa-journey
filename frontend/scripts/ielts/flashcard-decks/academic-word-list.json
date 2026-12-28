@@ -1,0 +1,80 @@
+{
+  "slug": "academic-word-list",
+  "title": "Academic word list",
+  "track": "academic",
+  "description": "Common academic vocabulary for Reading and Writing.",
+  "cards": [
+    {
+      "position": 0,
+      "front": "mitigate",
+      "back": "to make something less severe or harmful",
+      "example": "Planting trees can mitigate urban heat."
+    },
+    {
+      "position": 1,
+      "front": "robust",
+      "back": "strong and able to withstand pressure",
+      "example": "The study used a robust sample size."
+    },
+    {
+      "position": 2,
+      "front": "substantial",
+      "back": "large in amount or importance",
+      "example": "There was a substantial increase in enrolment."
+    },
+    {
+      "position": 3,
+      "front": "fluctuate",
+      "back": "to rise and fall irregularly",
+      "example": "Prices fluctuated throughout the year."
+    },
+    {
+      "position": 4,
+      "front": "allocate",
+      "back": "to give resources for a particular purpose",
+      "example": "Governments allocate funds to public transport."
+    },
+    {
+      "position": 5,
+      "front": "controversial",
+      "back": "causing public disagreement",
+      "example": "The policy remains controversial."
+    },
+    {
+      "position": 6,
+      "front": "elaborate",
+      "back": "to explain in more detail",
+      "example": "The author does not elaborate on the causes."
+    },
+    {
+      "position": 7,
+      "front": "inevitable",
+      "back": "certain to happen and unable to be avoided",
+      "example": "Some delays are inevitable."
+    },
+    {
+      "position": 8,
+      "front": "undermine",
+      "back": "to weaken gradually",
+      "example": "Noise can undermine concentration."
+    },
+    {
+      "position": 9,
+      "front": "coincide",
+      "back": "to happen at the same time",
+      "example": "The peak coincides with the holiday season."
+    },
+    {
+      "position": 10,
+      "front": "sustainable",
+      "back": "able to continue without long-term damage",
+      "example": "Sustainable farming protects the soil."
+    },
+    {
+      "position": 11,
+      "front": "predominantly",
+      "back": "mainly or mostly",
+      "example": "The workforce is predominantly young."
+    }
+  ]
+}
