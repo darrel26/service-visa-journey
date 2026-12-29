@@ -72,9 +72,9 @@
 					: 'hidden sm:flex [@media(max-height:520px)]:hidden'}"
 			>
 				{#each items as item (item.id)}
-					{@const isAnswered = (answers[item.id] ?? '').trim().length > 0}
-					{@const isFlagged = Boolean(flagged[item.id])}
-					{@const isCurrent = activeQuestionId === item.id}
+					{const isAnswered = $derived((answers[item.id] ?? '').trim().length > 0)}
+					{const isFlagged = $derived(Boolean(flagged[item.id]))}
+					{const isCurrent = $derived(activeQuestionId === item.id)}
 					<button
 						type="button"
 						onclick={() => {

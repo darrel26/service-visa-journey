@@ -68,6 +68,34 @@ function store(overrides: Partial<FlashcardStore> = {}): FlashcardStore {
 }
 
 describe('loadDeckList', () => {
+	test('lists personal weakness decks before shared decks', async () => {
+		const r = await loadDeckList(
+			store({
+				async listDecks() {
+					return {
+						data: [
+							{ id: 'd3', slug: 'shared', title: 'Academic', track: 'both', description: '' },
+							{
+								id: 'd9',
+								slug: 'weak-reading-u1',
+								title: 'My Reading weaknesses',
+								track: 'both',
+								description: '',
+								owner_user_id: 'u1',
+								skill: 'reading'
+							}
+						],
+						error: null
+					};
+				}
+			}),
+			'u1',
+			NOW
+		);
+		expect(r.decks.map((d) => d.id)).toEqual(['d9', 'd3']);
+		expect(r.decks[0].skill).toBe('reading');
+	});
+
 	test('counts never-reviewed cards and overdue cards as due', async () => {
 		const r = await loadDeckList(store(), 'u1', NOW);
 		const d1 = r.decks.find((d) => d.slug === 'academic')!;
@@ -147,6 +175,42 @@ describe('buildQueue', () => {
 		const r = buildQueue(cards, progress, NOW);
 		expect(r.queue).toEqual([]);
 		expect(r.nextDueAt).toBe('2026-12-30T00:00:00Z');
+	});
+});
+
+describe('vocabulary card fields', () => {
+	test('study queue carries ipa, part of speech, usage note and source ref', async () => {
+		const deckId = '11111111-1111-4111-8111-111111111111';
+		const card: CardRow = {
+			id: 'c1',
+			deck_id: deckId,
+			position: 0,
+			front: 'mitigate',
+			back: 'make less severe',
+			example: 'Trees mitigate heat.',
+			ipa: '/ˈmɪtɪɡeɪt/',
+			part_of_speech: 'verb',
+			usage_note: 'Often used with risk.',
+			source_ref: 'Q14'
+		};
+		const r = await loadStudySession(
+			store({
+				async getDeck() {
+					return {
+						data: { id: deckId, slug: 's', title: 'T', track: 'both', description: '' },
+						error: null
+					};
+				},
+				async listDeckCards() {
+					return { data: [card], error: null };
+				}
+			}),
+			'u1',
+			deckId,
+			NOW
+		);
+		expect(r.status).toBe('ok');
+		if (r.status === 'ok') expect(r.queue[0]).toMatchObject({ ipa: '/ˈmɪtɪɡeɪt/', source_ref: 'Q14' });
 	});
 });
 

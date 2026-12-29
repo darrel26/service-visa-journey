@@ -442,7 +442,7 @@
 		{:else}
 			<div class="grid gap-4 md:grid-cols-2">
 				{#each filteredExams as exam (exam.id)}
-					{@const examStatus = getExamStatus(exam.id)}
+					{const examStatus = $derived(getExamStatus(exam.id))}
 					<div
 						class="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 transition hover:border-border-strong"
 					>

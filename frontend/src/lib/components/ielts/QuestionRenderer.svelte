@@ -55,16 +55,17 @@
 <div class="rounded-2xl border border-border bg-card overscroll-contain lg:max-h-[calc(100dvh-14rem)] lg:overflow-y-auto">
 	<div class="divide-y divide-border">
 		{#each questions as q (q.id)}
-			{@const isFlagged = Boolean(flagged[q.id])}
-			{@const currentVal = answers[q.id] ?? ''}
-			{@const group = groupByFirstQuestionId.get(q.id)}
-			{@const isChoice =
+			{const isFlagged = $derived(Boolean(flagged[q.id]))}
+			{const currentVal = $derived(answers[q.id] ?? '')}
+			{const group = $derived(groupByFirstQuestionId.get(q.id))}
+			{const isChoice = $derived(
 				Boolean(q.options && q.options.length > 0) &&
-				(q.kind === 'multiple_choice' ||
-					q.kind === 'true_false_ng' ||
-					q.kind === 'yes_no_ng' ||
-					q.kind === 'matching')}
-			{@const isMultiSelect = isChoice && (q.maxSelections ?? 1) > 1}
+					(q.kind === 'multiple_choice' ||
+						q.kind === 'true_false_ng' ||
+						q.kind === 'yes_no_ng' ||
+						q.kind === 'matching')
+			)}
+			{const isMultiSelect = $derived(isChoice && (q.maxSelections ?? 1) > 1)}
 
 			{#if group}
 				<div class="bg-secondary/35 px-4 py-3.5 sm:px-5">
@@ -122,11 +123,11 @@
 
 				<div class="mt-3">
 					{#if isMultiSelect && q.options}
-						{@const selectedList = parseMultiSelect(currentVal)}
+						{const selectedList = $derived(parseMultiSelect(currentVal))}
 						<div class="space-y-1.5" role="group" aria-labelledby={`q-prompt-${q.id}`}>
 							{#each q.options as opt, idx}
-								{@const checked = selectedList.includes(opt)}
-								{@const disabled = !checked && selectedList.length >= (q.maxSelections ?? 2)}
+								{const checked = $derived(selectedList.includes(opt))}
+								{const disabled = $derived(!checked && selectedList.length >= (q.maxSelections ?? 2))}
 								<label
 									class="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition {checked
 										? 'bg-accent font-medium text-accent-foreground'
@@ -151,7 +152,7 @@
 					{:else if isChoice && q.options}
 						<div class="space-y-1.5" role="radiogroup" aria-labelledby={`q-prompt-${q.id}`}>
 							{#each q.options as opt, idx}
-								{@const selected = currentVal === opt}
+								{const selected = $derived(currentVal === opt)}
 								<label
 									class="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition {selected
 										? 'bg-accent font-medium text-accent-foreground'

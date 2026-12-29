@@ -120,7 +120,7 @@
 			<line x1="42" y1="16" x2="42" y2="150" stroke="currentColor" stroke-opacity="0.25" />
 
 			{#each yTicks as tick}
-				{@const ty = 150 - (tick / maxVal) * 124}
+				{const ty = $derived(150 - (tick / maxVal) * 124)}
 				<line x1="42" y1={ty} x2="405" y2={ty} stroke="currentColor" stroke-opacity="0.08" />
 				<text x="36" y={ty + 3} text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">
 					{tick}
@@ -129,11 +129,13 @@
 
 			{#if visual.kind === 'bar_chart'}
 				{#each visual.categories as cat, ci}
-					{@const groupX = 52 + ci * (340 / Math.max(1, visual.categories.length))}
-					{@const barW = Math.max(8, Math.min(24, 240 / (visual.categories.length * Math.max(1, visual.series.length))))}
+					{const groupX = $derived(52 + ci * (340 / Math.max(1, visual.categories.length)))}
+					{const barW = $derived(
+						Math.max(8, Math.min(24, 240 / (visual.categories.length * Math.max(1, visual.series.length))))
+					)}
 					{#each visual.series as s, si}
-						{@const val = s.values[ci] ?? 0}
-						{@const h = (val / maxVal) * 124}
+						{const val = $derived(s.values[ci] ?? 0)}
+						{const h = $derived((val / maxVal) * 124)}
 						<rect
 							x={groupX + si * (barW + 2)}
 							y={150 - h}
@@ -147,13 +149,15 @@
 				{/each}
 			{:else}
 				{#each visual.series as s, si}
-					{@const pts = visual.categories
-						.map((_, ci) => {
-							const x = 52 + ci * (340 / Math.max(1, visual.categories!.length - 1 || 1));
-							const y = 150 - ((s.values[ci] ?? 0) / maxVal) * 124;
-							return `${x},${y}`;
-						})
-						.join(' ')}
+					{const pts = $derived(
+						visual.categories
+							.map((_, ci) => {
+								const x = 52 + ci * (340 / Math.max(1, visual.categories!.length - 1 || 1));
+								const y = 150 - ((s.values[ci] ?? 0) / maxVal) * 124;
+								return `${x},${y}`;
+							})
+							.join(' ')
+					)}
 					<polyline
 						fill="none"
 						stroke={colors[si % colors.length]}
@@ -162,13 +166,13 @@
 						points={pts}
 					/>
 					{#each visual.categories as _, ci}
-						{@const x = 52 + ci * (340 / Math.max(1, visual.categories.length - 1 || 1))}
-						{@const y = 150 - ((s.values[ci] ?? 0) / maxVal) * 124}
+						{const x = $derived(52 + ci * (340 / Math.max(1, visual.categories.length - 1 || 1)))}
+						{const y = $derived(150 - ((s.values[ci] ?? 0) / maxVal) * 124)}
 						<circle cx={x} cy={y} r="3" fill={colors[si % colors.length]} />
 					{/each}
 				{/each}
 				{#each visual.categories as cat, ci}
-					{@const x = 52 + ci * (340 / Math.max(1, visual.categories.length - 1 || 1))}
+					{const x = $derived(52 + ci * (340 / Math.max(1, visual.categories.length - 1 || 1)))}
 					<text {x} y="168" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">{cat}</text>
 				{/each}
 			{/if}

@@ -9,6 +9,9 @@ export interface DeckRow {
 	title: string;
 	track: FlashcardTrack;
 	description: string;
+	/** Set for personal weakness decks, null for shared decks. */
+	owner_user_id?: string | null;
+	skill?: 'reading' | 'writing' | 'listening' | null;
 }
 
 export interface CardRef {
@@ -26,6 +29,10 @@ export interface CardRow extends CardRef {
 	front: string;
 	back: string;
 	example: string | null;
+	ipa?: string | null;
+	part_of_speech?: string | null;
+	usage_note?: string | null;
+	source_ref?: string | null;
 }
 
 export interface ProgressRow extends ProgressRef {
@@ -68,7 +75,7 @@ export function createSupabaseFlashcardStore(supabase: SupabaseClient): Flashcar
 		async listDecks() {
 			const { data, error } = await supabase
 				.from('ielts_flashcard_decks')
-				.select('id, slug, title, track, description')
+				.select('id, slug, title, track, description, owner_user_id, skill')
 				.order('title', { ascending: true });
 			return { data: (data ?? []) as DeckRow[], error: error?.message ?? null };
 		},
@@ -86,7 +93,7 @@ export function createSupabaseFlashcardStore(supabase: SupabaseClient): Flashcar
 		async getDeck(deckId) {
 			const { data, error } = await supabase
 				.from('ielts_flashcard_decks')
-				.select('id, slug, title, track, description')
+				.select('id, slug, title, track, description, owner_user_id, skill')
 				.eq('id', deckId)
 				.maybeSingle();
 			return { data: (data ?? null) as DeckRow | null, error: error?.message ?? null };
@@ -94,7 +101,7 @@ export function createSupabaseFlashcardStore(supabase: SupabaseClient): Flashcar
 		async listDeckCards(deckId) {
 			const { data, error } = await supabase
 				.from('ielts_flashcards')
-				.select('id, deck_id, position, front, back, example')
+				.select('id, deck_id, position, front, back, example, ipa, part_of_speech, usage_note, source_ref')
 				.eq('deck_id', deckId)
 				.order('position', { ascending: true });
 			return { data: (data ?? []) as CardRow[], error: error?.message ?? null };
@@ -188,6 +195,9 @@ export async function loadDeckList(
 			}
 			return { ...deck, totalCards: deckCards.length, dueCards: due, nextDueAt };
 		});
+
+	// Personal weakness decks first; the sort is stable so the title order is kept inside each group.
+	summaries.sort((a, b) => Number(!!b.owner_user_id) - Number(!!a.owner_user_id));
 
 	return { decks: summaries, loadError: null };
 }

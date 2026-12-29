@@ -1,6 +1,11 @@
 #!/usr/bin/env bun
 import { readFile } from 'node:fs/promises';
-import { validatePublishReviewInput } from '../../src/lib/ielts/validation';
+import { validatePublishReviewInput } from '#lib/ielts/validation.ts';
+import {
+	createSupabaseVocabStore,
+	publishVocabCards,
+	validateReviewVocab
+} from '#lib/server/ielts-vocab-publish.ts';
 import { createSupabaseAdmin } from './supabase-admin';
 
 const args = process.argv.slice(2);
@@ -8,8 +13,9 @@ if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
 	console.log(`Usage: bun run scripts/ielts/publish-review.ts <review.json> [--dry-run]
 
 Validates a structured IELTS review JSON (0.5-step band scores, criteria/item feedback,
-strengths, improvements), upserts into ielts_reviews, and marks the parent
-ielts_submissions row as stage = 'reviewed'.`);
+strengths, improvements, optional vocab_cards), upserts into ielts_reviews, and marks the parent
+ielts_submissions row as stage = 'reviewed'. Valid vocab_cards are added idempotently to the
+student's personal weakness deck for the submission's skill.`);
 	process.exit(0);
 }
 
@@ -40,6 +46,15 @@ if (!validation.ok || !validation.review) {
 
 const review = validation.review;
 
+const vocab = validateReviewVocab(parsed);
+if (!vocab.ok) {
+	console.error('Review JSON validation failed:');
+	for (const e of vocab.errors) {
+		console.error(`  - ${e}`);
+	}
+	process.exit(1);
+}
+
 if (dryRun) {
 	console.log(
 		JSON.stringify(
@@ -47,7 +62,8 @@ if (dryRun) {
 				ok: true,
 				dryRun: true,
 				submission_id: review.submission_id,
-				overall_band: review.overall_band
+				overall_band: review.overall_band,
+				vocab_cards: vocab.cards.length
 			},
 			null,
 			2
@@ -101,11 +117,37 @@ if (!contextValidation.ok) {
 	process.exit(1);
 }
 
+const contextVocab = validateReviewVocab(parsed, privateKeyPhrases);
+if (!contextVocab.ok) {
+	console.error('Vocab cards cross-check failed:');
+	for (const e of contextVocab.errors) {
+		console.error(`  - ${e}`);
+	}
+	process.exit(1);
+}
+
 if (sub.stage !== 'reviewing' && sub.stage !== 'submitted') {
 	console.error(
 		`Refusing to publish review: submission ${sub.id} is in stage '${sub.stage}' (expected 'reviewing' or 'submitted').`
 	);
 	process.exit(1);
+}
+
+// Cards go first: re-running after a later failure is safe because publishing is idempotent
+// and the stage guard above would otherwise block a retry once the review is saved.
+let vocabResult: { inserted: number; skipped: number } | null = null;
+if (contextVocab.cards.length > 0) {
+	try {
+		vocabResult = await publishVocabCards(createSupabaseVocabStore(supabase), {
+			userId: sub.user_id,
+			submissionId: sub.id,
+			skill: sub.skill,
+			cards: contextVocab.cards
+		});
+	} catch (err) {
+		console.error('Failed to publish vocab cards:', err instanceof Error ? err.message : err);
+		process.exit(1);
+	}
 }
 
 const { data: savedReview, error: revErr } = await supabase
@@ -160,7 +202,8 @@ console.log(
 			review_id: savedReview.id,
 			submission_id: savedReview.submission_id,
 			overall_band: savedReview.overall_band,
-			stage: 'reviewed'
+			stage: 'reviewed',
+			...(vocabResult ? { vocab_cards: vocabResult } : {})
 		},
 		null,
 		2

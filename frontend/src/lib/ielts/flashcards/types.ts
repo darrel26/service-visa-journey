@@ -8,7 +8,25 @@ export interface FlashcardInput {
 	front: string;
 	back: string;
 	example?: string;
+	/** Pronunciation in IPA, wrapped in slashes (vocabulary cards). */
+	ipa?: string;
+	partOfSpeech?: string;
+	usageNote?: string;
+	sourceRef?: string;
 }
+
+/** Weakness vocabulary card emitted by the reviewer in `vocab_cards`. */
+export interface VocabCardInput {
+	term: string;
+	partOfSpeech: string;
+	meaning: string;
+	example: string;
+	ipa?: string;
+	usageNote?: string;
+	sourceRef?: string;
+}
+
+export const MAX_VOCAB_CARDS = 8;
 
 export interface FlashcardDeckInput {
 	slug: string;

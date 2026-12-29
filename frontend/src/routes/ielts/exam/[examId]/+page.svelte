@@ -311,7 +311,7 @@
 
 	<main id="main-content" class="mx-auto w-full max-w-[1440px] flex-1 px-4 py-4 sm:px-6">
 		{#if payload.kind === 'reading'}
-			{@const currentPassage = payload.passages[activeReadingTab]}
+			{const currentPassage = $derived(payload.passages[activeReadingTab])}
 			<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
 				<div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Reading passages">
 					{#each payload.passages as p, idx (p.id)}
@@ -386,7 +386,7 @@
 				</div>
 			</div>
 		{:else if payload.kind === 'listening'}
-			{@const currentPart = payload.parts[activeListeningPart]}
+			{const currentPart = $derived(payload.parts[activeListeningPart])}
 			<div class="space-y-4">
 				<div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Listening parts">
 					{#each payload.parts as part, idx (part.id)}
@@ -421,8 +421,8 @@
 		{:else}
 			<div class="space-y-6">
 				{#each payload.tasks as task (task.id)}
-					{@const text = answers[task.id] ?? ''}
-					{@const words = countWords(text)}
+					{const text = $derived(answers[task.id] ?? '')}
+					{const words = $derived(countWords(text))}
 					<section class="rounded-2xl border border-border bg-card p-5">
 						<div class="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-3">
 							<div>
