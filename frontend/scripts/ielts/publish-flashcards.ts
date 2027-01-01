@@ -47,7 +47,11 @@ export async function publishDeck(
 		position: c.position,
 		front: c.front,
 		back: c.back,
-		example: c.example ?? null
+		example: c.example ?? null,
+		ipa: c.ipa ?? null,
+		part_of_speech: c.partOfSpeech ?? null,
+		usage_note: c.usageNote ?? null,
+		source_ref: c.sourceRef ?? null
 	}));
 	const { error } = await db
 		.from('ielts_flashcards')

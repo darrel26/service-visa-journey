@@ -19,6 +19,51 @@ describe('validateFlashcardDeck', () => {
 		expect(r.deck?.cards).toHaveLength(2);
 	});
 
+	test('accepts optional ipa, partOfSpeech, usageNote, and sourceRef', () => {
+		const d = {
+			...good(),
+			cards: [
+				{
+					position: 0,
+					front: 'mitigate',
+					back: 'make less severe',
+					example: 'Trees mitigate heat.',
+					ipa: '/ˈmɪtɪɡeɪt/',
+					partOfSpeech: 'verb',
+					usageNote: 'Collocates with risk, impact, effects.',
+					sourceRef: 'Task 2'
+				}
+			]
+		};
+		const r = validateFlashcardDeck(d);
+		expect(r.ok).toBe(true);
+		expect(r.deck?.cards[0]).toMatchObject({
+			ipa: '/ˈmɪtɪɡeɪt/',
+			partOfSpeech: 'verb',
+			usageNote: 'Collocates with risk, impact, effects.',
+			sourceRef: 'Task 2'
+		});
+	});
+
+	test('rejects invalid ipa or oversize usageNote', () => {
+		const d = {
+			...good(),
+			cards: [
+				{
+					position: 0,
+					front: 'mitigate',
+					back: 'make less severe',
+					ipa: 'no-slashes',
+					usageNote: 'x'.repeat(301)
+				}
+			]
+		};
+		const r = validateFlashcardDeck(d);
+		expect(r.ok).toBe(false);
+		expect(r.errors.join()).toContain('ipa');
+		expect(r.errors.join()).toContain('usageNote');
+	});
+
 	test('rejects empty front/back', () => {
 		const d = good();
 		d.cards[0].front = '  ';

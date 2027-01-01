@@ -19,6 +19,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	return {
 		deck: result.deck,
 		current: result.queue[0] ?? null,
+		currentSrs: result.currentSrs,
 		remaining: result.queue.length,
 		nextDueAt: result.nextDueAt
 	};

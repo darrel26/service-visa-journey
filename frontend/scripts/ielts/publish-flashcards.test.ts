@@ -59,10 +59,39 @@ describe('publishDeck', () => {
 		expect(decks.get('demo')!.title).toBe('Demo v2');
 	});
 
-	test('maps missing example to null', async () => {
+	test('maps optional metadata fields and defaults missing fields to null', async () => {
 		const { db, cards } = fakeDb();
-		const { deckId } = await publishDeck(db, deck);
-		expect(cards.get(`${deckId}:0`)!.example).toBeNull();
+		const richDeck = {
+			...deck,
+			cards: [
+				{ position: 0, front: 'a', back: 'b' },
+				{
+					position: 1,
+					front: 'mitigate',
+					back: 'make less severe',
+					example: 'Trees mitigate heat.',
+					ipa: '/ˈmɪtɪɡeɪt/',
+					partOfSpeech: 'verb',
+					usageNote: 'Collocates with risk or impact.',
+					sourceRef: 'Task 2'
+				}
+			]
+		};
+		const { deckId } = await publishDeck(db, richDeck);
+		expect(cards.get(`${deckId}:0`)).toMatchObject({
+			example: null,
+			ipa: null,
+			part_of_speech: null,
+			usage_note: null,
+			source_ref: null
+		});
+		expect(cards.get(`${deckId}:1`)).toMatchObject({
+			example: 'Trees mitigate heat.',
+			ipa: '/ˈmɪtɪɡeɪt/',
+			part_of_speech: 'verb',
+			usage_note: 'Collocates with risk or impact.',
+			source_ref: 'Task 2'
+		});
 	});
 });
 
@@ -70,8 +99,8 @@ describe('starter decks', () => {
 	const dir = fileURLToPath(new URL('./flashcard-decks', import.meta.url));
 	const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
 
-	test('three starter decks exist', () => {
-		expect(files.length).toBe(3);
+	test('at least three starter decks exist', () => {
+		expect(files.length).toBeGreaterThanOrEqual(3);
 	});
 
 	for (const f of files) {

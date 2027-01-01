@@ -1,0 +1,186 @@
+{
+  "slug": "writing-exam-essentials",
+  "title": "Writing exam essentials",
+  "track": "both",
+  "description": "High-impact verbs, adjectives, and collocations to boost Lexical Resource in IELTS Writing Task 1 and Task 2.",
+  "cards": [
+    {
+      "position": 0,
+      "front": "exacerbate",
+      "partOfSpeech": "verb",
+      "ipa": "/ɪɡˈzæsəbeɪt/",
+      "back": "to make an existing problem or bad situation worse",
+      "example": "Cutting bus routes will only exacerbate traffic congestion in the city centre.",
+      "usageNote": "Formal Task 2 verb for problem/solution essays. Collocates with: inequality, congestion, a crisis, tensions."
+    },
+    {
+      "position": 1,
+      "front": "alleviate",
+      "partOfSpeech": "verb",
+      "ipa": "/əˈliːvieɪt/",
+      "back": "to make a difficulty, pressure, or suffering less severe",
+      "example": "Targeted subsidies can alleviate financial pressure on low-income families.",
+      "usageNote": "Strong upgrade for 'make better' in Task 2 solutions. Collocates with: poverty, pressure, congestion, housing shortages."
+    },
+    {
+      "position": 2,
+      "front": "viable",
+      "partOfSpeech": "adjective",
+      "ipa": "/ˈvaɪəbl/",
+      "back": "practical and able to work successfully",
+      "example": "Solar power is now a viable alternative to coal in many regions.",
+      "usageNote": "Use when evaluating proposals in Task 2. Collocates with: viable alternative, viable solution, economically viable."
+    },
+    {
+      "position": 3,
+      "front": "drawback",
+      "partOfSpeech": "noun",
+      "ipa": "/ˈdrɔːbæk/",
+      "back": "a disadvantage or negative feature of something",
+      "example": "The main drawback of remote work is the loss of daily team interaction.",
+      "usageNote": "Natural upgrade for 'disadvantage' or 'bad point'. Pairs well with: main drawback, major drawback, significant drawback."
+    },
+    {
+      "position": 4,
+      "front": "incentive",
+      "partOfSpeech": "noun",
+      "ipa": "/ɪnˈsentɪv/",
+      "back": "something that encourages people or organisations to take action",
+      "example": "Tax rebates give commuters a clear incentive to buy electric vehicles.",
+      "usageNote": "Useful for policy and motivation arguments. Pattern: provide/offer an incentive [for someone] to [do something]."
+    },
+    {
+      "position": 5,
+      "front": "deter",
+      "partOfSpeech": "verb",
+      "ipa": "/dɪˈtɜː/",
+      "back": "to discourage someone from doing something through cost, rules, or risk",
+      "example": "Higher parking fees can deter drivers from commuting into crowded districts.",
+      "usageNote": "Always followed by 'from + verb-ing': deter [someone] from [doing something]. Common in law, transport, and health essays."
+    },
+    {
+      "position": 6,
+      "front": "foster",
+      "partOfSpeech": "verb",
+      "ipa": "/ˈfɒstə/",
+      "back": "to encourage the growth or development of something positive",
+      "example": "Public libraries foster a lifelong love of reading among young people.",
+      "usageNote": "Formal verb for positive outcomes. Collocates with: foster innovation, foster creativity, foster a sense of community."
+    },
+    {
+      "position": 7,
+      "front": "hinder",
+      "partOfSpeech": "verb",
+      "ipa": "/ˈhɪndə/",
+      "back": "to make it harder for something to happen or progress",
+      "example": "Unreliable internet connections can hinder productivity in rural offices.",
+      "usageNote": "Clean alternative to 'slow down' or 'stop'. Collocates with: hinder growth, hinder progress, hinder productivity."
+    },
+    {
+      "position": 8,
+      "front": "curb",
+      "partOfSpeech": "verb",
+      "ipa": "/kɜːb/",
+      "back": "to control or limit something undesirable",
+      "example": "Stricter factory regulations are needed to curb carbon emissions.",
+      "usageNote": "Concise Task 2 verb for government measures. Collocates with: curb emissions, curb spending, curb inflation, curb demand."
+    },
+    {
+      "position": 9,
+      "front": "prevalent",
+      "partOfSpeech": "adjective",
+      "ipa": "/ˈprevələnt/",
+      "back": "widespread or very common in a particular place or period",
+      "example": "Sedentary lifestyles have become increasingly prevalent among office workers.",
+      "usageNote": "Ideal for Task 2 introductions describing modern trends. Often paired with 'among [group]' or 'in [place]'."
+    },
+    {
+      "position": 10,
+      "front": "disparity",
+      "partOfSpeech": "noun",
+      "ipa": "/dɪˈspærəti/",
+      "back": "a clear and often unfair difference between two groups or levels",
+      "example": "Better rural schools can narrow the educational disparity between regions.",
+      "usageNote": "Formal noun for inequality or Task 1 contrasts. Collocates with: income disparity, regional disparity, narrow/widen a disparity."
+    },
+    {
+      "position": 11,
+      "front": "detrimental",
+      "partOfSpeech": "adjective",
+      "ipa": "/ˌdetrɪˈmentl/",
+      "back": "causing harm or damage",
+      "example": "Excessive screen time before bed has a detrimental effect on sleep quality.",
+      "usageNote": "Upgrade for 'bad' or 'harmful'. Use 'detrimental to [noun]' or 'have a detrimental effect/impact on [noun]'."
+    },
+    {
+      "position": 12,
+      "front": "crucial",
+      "partOfSpeech": "adjective",
+      "ipa": "/ˈkruːʃl/",
+      "back": "extremely important because other outcomes depend on it",
+      "example": "Early language exposure plays a crucial role in child development.",
+      "usageNote": "Natural upgrade for 'very important'. Collocates with: play a crucial role in, a crucial factor, crucial for."
+    },
+    {
+      "position": 13,
+      "front": "feasible",
+      "partOfSpeech": "adjective",
+      "ipa": "/ˈfiːzəbl/",
+      "back": "possible and reasonable to carry out",
+      "example": "Expanding the rail network is more feasible than building new motorways.",
+      "usageNote": "Use when judging whether a plan is realistic. Collocates with: technically feasible, financially feasible, economically feasible."
+    },
+    {
+      "position": 14,
+      "front": "stem from",
+      "partOfSpeech": "phrasal verb",
+      "back": "to be caused by or originate from something",
+      "example": "Many workplace disputes stem from unclear expectations about working hours.",
+      "usageNote": "Formal phrasal verb for explaining root causes in Task 2. Followed by a noun or noun phrase; do not use in passive voice."
+    },
+    {
+      "position": 15,
+      "front": "outweigh",
+      "partOfSpeech": "verb",
+      "ipa": "/ˌaʊtˈweɪ/",
+      "back": "to be greater or more important than something else",
+      "example": "The long-term health benefits of cycling clearly outweigh the initial cost.",
+      "usageNote": "Essential for advantages/disadvantages essays. Collocates with: clearly outweigh, far outweigh, benefits outweigh drawbacks."
+    },
+    {
+      "position": 16,
+      "front": "gradual",
+      "partOfSpeech": "adjective",
+      "ipa": "/ˈɡrædʒuəl/",
+      "back": "happening slowly and steadily over time",
+      "example": "The chart shows a gradual decline in newspaper sales over the decade.",
+      "usageNote": "Great for Academic Task 1 trends (gradual rise/decline) and Task 2 transitions (a gradual shift away from fossil fuels)."
+    },
+    {
+      "position": 17,
+      "front": "surge",
+      "partOfSpeech": "noun / verb",
+      "ipa": "/sɜːdʒ/",
+      "back": "a sudden, rapid increase",
+      "example": "There was a sharp surge in online shopping after 2020.",
+      "usageNote": "Strong alternative to 'big increase'. Use as a noun ('a surge in demand') or verb ('prices surged in 2022')."
+    },
+    {
+      "position": 18,
+      "front": "cost-effective",
+      "partOfSpeech": "adjective",
+      "ipa": "/ˌkɒst ɪˈfektɪv/",
+      "back": "giving good results without requiring a large amount of money",
+      "example": "Preventive healthcare is far more cost-effective than emergency treatment.",
+      "usageNote": "Precise upgrade for 'cheap and good' when comparing solutions in Task 2. Often used with 'method', 'approach', or 'measure'."
+    },
+    {
+      "position": 19,
+      "front": "account for",
+      "partOfSpeech": "phrasal verb",
+      "back": "to make up a share of a total, or to explain a cause",
+      "example": "Renewable sources now account for nearly half of the country's electricity.",
+      "usageNote": "Core Academic Task 1 phrase for pie charts and tables ('account for 45% of...'). Also used in Task 2 to explain causes."
+    }
+  ]
+}

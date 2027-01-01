@@ -242,7 +242,13 @@ export function buildQueue(
 export type StudySessionResult =
 	| { status: 'not_found' }
 	| { status: 'error'; error: string }
-	| { status: 'ok'; deck: DeckRow; queue: CardRow[]; nextDueAt: string | null };
+	| {
+			status: 'ok';
+			deck: DeckRow;
+			queue: CardRow[];
+			nextDueAt: string | null;
+			currentSrs: SrsState | null;
+	  };
 
 export async function loadStudySession(
 	store: FlashcardStore,
@@ -266,7 +272,18 @@ export async function loadStudySession(
 		return { status: 'error', error: 'Could not load this deck.' };
 	}
 	const { queue, nextDueAt } = buildQueue(cards.data, progress.data, now);
-	return { status: 'ok', deck: deck.data, queue, nextDueAt };
+	const first = queue[0];
+	const firstProgress = first ? progress.data.find((p) => p.card_id === first.id) : undefined;
+	const currentSrs: SrsState | null = firstProgress
+		? {
+				ease: Number(firstProgress.ease),
+				intervalDays: firstProgress.interval_days,
+				repetitions: firstProgress.repetitions,
+				dueAt: firstProgress.due_at,
+				lastReviewedAt: firstProgress.last_reviewed_at
+			}
+		: null;
+	return { status: 'ok', deck: deck.data, queue, nextDueAt, currentSrs };
 }
 
 export type ReviewResult = { ok: true } | { ok: false; status: 400 | 404 | 500; error: string };
